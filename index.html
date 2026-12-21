@@ -429,8 +429,8 @@ const iEyo = n => { const c = n.charCodeAt(n.length-1); return n + ((c>=0xAC00 &
 const isTester = n => String(n||'').replace(/\s+/g,'')==='테스트';
 const quizSrc = k => { const n = QUIZ.order[k-1]; return n ? QUIZ.imgs[n-1] : ''; };
 const quizFull = k => { const n = QUIZ.order[k-1]; return n ? QUIZ.full[n-1] : ''; };
-function fillPic(box, k, verdict, full){
-  const key = k + '|' + verdict + '|' + (full?1:0); if(box.dataset.key === key) return; box.dataset.key = key;
+function fillPic(box, k, verdict, full, bare){   // bare: 사진 위에 정답/오답 띠 없이 사진만 (하객 폰)
+  const key = k + '|' + verdict + '|' + (full?1:0) + (bare?'b':''); if(box.dataset.key === key) return; box.dataset.key = key;
   box.textContent = '';
   const src = !k ? '' : !full ? quizSrc(k) : (verdict==='ok' ? QUIZ.reveal : (quizFull(k) || quizSrc(k)));
   let el;
@@ -438,11 +438,13 @@ function fillPic(box, k, verdict, full){
   else { el=document.createElement('div'); el.className='empty'; el.textContent = k ? '사진 준비 중' : '‘첫 사진 보여주기’를 누르면 시작해요'; }
   box.append(el);
   if(k){ const n=document.createElement('b'); n.textContent=k+'번 사진'; box.append(n); }
-  if(verdict){ const v=document.createElement('div'); v.className='verdict'+(verdict==='ok'?' ok':''); v.textContent = verdict==='ok' ? '은우 머리 맞아요!' : '은우 아니에요!';
+  if(verdict && !bare){ const v=document.createElement('div'); v.className='verdict'+(verdict==='ok'?' ok':''); v.textContent = verdict==='ok' ? '은우 머리 맞아요!' : '은우 아니에요!';
     const nm = verdict!=='ok' && full && QUIZ.who[k-1];
     if(nm){ const sm=document.createElement('small'); sm.textContent = `저는 ${iEyo(nm)} 🙂`; v.append(sm); }
     box.append(v); }
 }
+// 오답 공개 문구: "은우 아니에요! 저는 하엘이에요 🙂"
+const wrongText = k => '은우 아니에요!' + (QUIZ.who[k-1] ? ` 저는 ${iEyo(QUIZ.who[k-1])} 🙂` : '');
 const quizVerdict = S => S.qrev ? (S.qi===QUIZ.answer ? 'ok' : 'no') : '';
 // 남은 시간 바: 1초마다 한 칸씩 부드럽게 줄어듦
 function setTbar(bar, k, n){
@@ -871,7 +873,7 @@ else {
     const on = !!S.quiz;
     $('gQuiz').hidden = !on; $('vBuzz').classList.toggle('quizmode', on);
     $('gqPic').hidden = !S.qi; $('gqRules').hidden = !!S.qi;   // 첫 사진 전에는 규칙 안내
-    if(on && S.qi){ fillPic($('gqPic'), S.qi, quizVerdict(S), !!S.qfull); setCd($('gqPic'), S.cd!=null && !S.qrev ? S.cd : null); }
+    if(on && S.qi){ fillPic($('gqPic'), S.qi, quizVerdict(S), !!S.qfull, true); setCd($('gqPic'), S.cd!=null && !S.qrev ? S.cd : null); }
     setTbar($('gqBar'), on && S.qi, on && S.qi && S.cd>0 ? S.cd : null);
     return on;
   }
@@ -885,15 +887,15 @@ else {
     if(S.qrev && S.qi===QUIZ.answer){
       const w = S.qwin;
       if(w && w.id===myId) set('win','1등!','정답! 은우 머리를 찾았어요!','사회자에게 손을 들어 주세요');
-      else set('off','','은우 머리는 '+QUIZ.answer+'번 사진!', w ? `${w.name}님이 가장 먼저 맞혔어요` : '아무도 못 맞혔어요');
+      else set('off','','은우 머리 맞아요! 🎉', w ? `${w.name}님이 가장 먼저 맞혔어요` : '아무도 못 맞혔어요');
       return;
     }
-    if(out){ set('foul','탈락', S.qrev && rank>=0 ? '앗, 은우가 아니었어요!' : '탈락했어요', '이번 게임이 끝날 때까지 응원해 주세요'); return; }
+    if(out){ set('foul','탈락', S.qrev ? wrongText(S.qi) : '탈락했어요', S.qrev && rank>=0 ? '아쉽지만 탈락! 게임이 끝날 때까지 응원해 주세요' : '이번 게임이 끝날 때까지 응원해 주세요'); return; }
     if(!S.qi){ set('off','','곧 첫 사진이 나와요!','규칙을 읽고 기다려 주세요'); return; }
     if(S.qlock){ set('off','마감','마감! 이제 누를 수 없어요', (rank>=0 ? `${rank+1}번째로 눌렀어요 · ` : '') + '사회자가 곧 정답을 공개해요'); return; }
     if(S.phase!=='open'){
       if(foulRound===S.round) set('foul','쉬는 중','앗! 사진이 나오기 전에 눌렀어요','다음 사진은 쉬어야 해요');
-      else set('off','', S.qrev ? '은우가 아니었어요! 다음 사진을 기다려요' : '다음 사진을 기다려요','사진이 몇 장 남았는지는 비밀! 미리 누르면 한 장 쉬어요');
+      else set('off','', S.qrev ? wrongText(S.qi) : '다음 사진을 기다려요', S.qrev ? '다음 사진을 기다려 주세요 · 미리 누르면 한 장 쉬어요' : '사진이 몇 장 남았는지는 비밀! 미리 누르면 한 장 쉬어요');
       return;
     }
     if(foulRound===S.round){ set('foul','쉬는 중','이번 사진은 쉬어요','사진이 나오기 전에 눌렀어요'); return; }
