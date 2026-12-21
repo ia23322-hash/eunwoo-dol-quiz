@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>은우 돌잔치 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7e8;--ink:#2b2118;--main:#ff7a59;--main2:#e85d3c;--sub:#ffd66b;--ok:#2fae7a;--mute:#b9ab98;--card:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,"Gowun Dodum",system-ui,sans-serif;font-weight:400}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 40px;min-height:100%;display:flex;flex-direction:column}
+.top{text-align:center;padding:8px 0 4px}
+.top h1{font-size:34px;line-height:1.1;margin:6px 0 2px}
+.top p{margin:0;color:#7a6a58}
+.badge{display:inline-block;background:var(--sub);border-radius:999px;padding:2px 12px;font-size:14px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 6px 0 #f1dfc4;margin-top:18px}
+label{display:block;font-size:15px;margin:14px 0 6px;color:#5e4f3f}
+input,select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:2px solid #ecdcc4;border-radius:14px;background:#fffdf8;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #ecdcc4;background:#fffdf8;border-radius:999px;padding:9px 14px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-family:Jua,system-ui,sans-serif;font-size:21px;color:#fff;background:var(--main);cursor:pointer;margin-top:20px;box-shadow:0 5px 0 var(--main2)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--main2)}
+.btn:disabled{background:var(--mute);box-shadow:0 5px 0 #a0917e;cursor:default}
+.btn.green{background:var(--ok);box-shadow:0 5px 0 #23875e}
+.btn.gray{background:#8a7b69;box-shadow:0 5px 0 #6b5e50}
+.err{color:#d23c2c;font-size:14px;min-height:20px;margin-top:8px}
+.me{text-align:center;color:#7a6a58;margin-top:14px}
+.me b{color:var(--ink)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px 0}
+.status{font-family:Jua,system-ui,sans-serif;font-size:26px;text-align:center;line-height:1.3;min-height:68px}
+.buzz{width:min(78vw,320px);aspect-ratio:1;border-radius:50%;border:0;font-family:Jua,system-ui,sans-serif;font-size:44px;color:#fff;cursor:pointer;
+background:radial-gradient(circle at 35% 30%,#ff9f84,var(--main) 55%,var(--main2));box-shadow:0 12px 0 #c94a2c,0 20px 40px rgba(232,93,60,.35);transition:transform .06s}
+.buzz:active:not(:disabled){transform:translateY(8px);box-shadow:0 4px 0 #c94a2c}
+.buzz:disabled{background:radial-gradient(circle at 35% 30%,#ddd3c6,#c3b6a5);box-shadow:0 12px 0 #a59784;cursor:default}
+.buzz.win{background:radial-gradient(circle at 35% 30%,#7fe0b5,var(--ok));box-shadow:0 12px 0 #23875e}
+.live .buzz:not(:disabled){animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.live .buzz{animation:none!important}}
+.small{font-size:14px;color:#8d7d6b;text-align:center}
+.link{background:none;border:0;color:#8d7d6b;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:10px}
+.conn{position:fixed;top:10px;right:10px;font-size:12px;background:#fff;border-radius:999px;padding:3px 10px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.conn i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d23c2c;margin-right:5px;vertical-align:1px}
+.conn.on i{background:var(--ok)}
+/* host */
+.host .wrap{max-width:980px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.winner{text-align:center;padding:26px 16px}
+.winner .who{font-family:Jua,system-ui,sans-serif;font-size:clamp(40px,8vw,72px);line-height:1.1;margin:8px 0}
+.winner .rel{font-size:22px;color:#7a6a58}
+.phase{font-family:Jua,system-ui,sans-serif;font-size:22px;text-align:center}
+.phase.open{color:var(--ok)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ol,ul{margin:8px 0 0;padding-left:0;list-style:none}
+li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #ecdcc4}
+li span:last-child{color:#8d7d6b;white-space:nowrap}
+.rank{font-family:Jua,system-ui,sans-serif;color:var(--main);margin-right:8px}
+.count{font-family:Jua,system-ui,sans-serif;font-size:20px}
+.share{display:flex;gap:8px;margin-top:8px}
+.share input{font-size:14px}
+.share button{flex:none;border:0;border-radius:12px;background:var(--sub);font:inherit;padding:0 14px;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="conn" id="conn"><i></i><span>연결 중</span></div>
+
+<!-- 하객: 입장 -->
+<div class="wrap" id="vJoin" hidden>
+  <div class="top">
+    <span class="badge">은우의 첫 번째 생일</span>
+    <h1>은우 돌잔치 퀴즈</h1>
+    <p>정답을 알면 가장 먼저 버튼을 눌러주세요!</p>
+  </div>
+  <form class="card" id="joinForm" autocomplete="off">
+    <label for="name">이름</label>
+    <input id="name" maxlength="12" placeholder="예) 김하나" required>
+    <label>은우와의 관계</label>
+    <div class="chips" id="relChips"></div>
+    <input id="relEtc" maxlength="12" placeholder="직접 입력 (예: 아빠 대학 동기)" style="margin-top:10px" hidden>
+    <div class="err" id="joinErr"></div>
+    <button class="btn" type="submit">입장하기</button>
+  </form>
+</div>
+
+<!-- 하객: 버튼 -->
+<div class="wrap" id="vBuzz" hidden>
+  <div class="top"><span class="badge">은우 돌잔치 퀴즈</span></div>
+  <div class="stage" id="stage">
+    <div class="status" id="status">사회자가 퀴즈를 시작하면<br>버튼이 켜져요</div>
+    <button class="buzz" id="buzz" disabled>정답!</button>
+    <div class="small" id="sub"></div>
+  </div>
+  <div class="me"><b id="meName"></b> · <span id="meRel"></span><br><button class="link" id="leave">정보 수정하기</button></div>
+</div>
+
+<!-- 사회자 -->
+<div class="wrap" id="vHost" hidden>
+  <div class="top"><span class="badge">사회자 화면</span><h1>은우 돌잔치 퀴즈</h1></div>
+  <div class="hgrid">
+    <div>
+      <div class="card winner">
+        <div class="phase" id="hPhase">대기 중</div>
+        <div class="who" id="hWho">-</div>
+        <div class="rel" id="hRel">시작 버튼을 누르면 하객 버튼이 켜져요</div>
+      </div>
+      <div class="row2">
+        <button class="btn green" id="hStart">시작</button>
+        <button class="btn gray" id="hReset">리셋</button>
+      </div>
+      <div class="card">
+        <div class="jua" style="font-size:20px">누른 순서 <span class="small" id="hRound"></span></div>
+        <ol id="hOrder"><li><span>아직 아무도 누르지 않았어요</span><span></span></li></ol>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="jua" style="font-size:20px">입장한 하객 <span class="count" id="hCount">0</span>명</div>
+        <ul id="hPeople"></ul>
+      </div>
+      <div class="card">
+        <div class="jua" style="font-size:18px">하객에게 보낼 링크</div>
+        <div class="share"><input id="guestUrl" readonly><button id="copyUrl">복사</button></div>
+        <p class="small" style="text-align:left;margin:10px 0 0">이 사회자 화면 주소는 하객에게 보내지 마세요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.mqtt||document.write('<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"><\/script>')</script>
+<script>
+{
+/* ===== 설정 ===== */
+const ROOM = 'dol-eunwoo-ccdad4e3';          // 방 이름 (다른 행사와 겹치지 않게)
+const HOST_KEY = 'host';                     // 사회자 주소: ...index.html#host
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const RELS = ['가족','친척','엄마 친구','아빠 친구','엄마 지인','아빠 지인','이웃'];
+const T = {state:`${ROOM}/state`, buzz:`${ROOM}/buzz`, hello:`${ROOM}/hello`, ask:`${ROOM}/ask`};
+
+const $ = id => document.getElementById(id);
+const isHost = location.hash === '#' + HOST_KEY;
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let myId = store.get('dq_id');
+if(!myId){myId = Math.random().toString(36).slice(2,10); store.set('dq_id', myId)}
+
+/* ===== 연결 ===== */
+let client = null, brokerIdx = 0, handlers = {};
+function connect(){
+  const url = BROKERS[brokerIdx % BROKERS.length];
+  client = mqtt.connect(url,{clientId:(isHost?'h_':'g_')+myId+'_'+Date.now().toString(36),reconnectPeriod:2000,connectTimeout:8000,clean:true});
+  let ok = false;
+  const fail = setTimeout(()=>{ if(!ok){ client.end(true); brokerIdx++; connect(); } }, 10000);
+  client.on('connect',()=>{ ok=true; clearTimeout(fail); setConn(true); onConnect(); });
+  client.on('close',()=>setConn(false));
+  client.on('offline',()=>setConn(false));
+  client.on('message',(topic,buf)=>{ let d; try{d=JSON.parse(buf.toString())}catch(e){return} handlers[topic]?.(d); });
+}
+function setConn(on){ $('conn').className='conn'+(on?' on':''); $('conn').lastChild.textContent=on?'연결됨':'연결 중…'; }
+function pub(topic,data,retain=false){ if(client?.connected) client.publish(topic,JSON.stringify(data),{qos:1,retain}); }
+
+let onConnect = ()=>{};
+
+/* ===== 사회자 ===== */
+if(isHost){
+  document.body.classList.add('host');
+  $('vHost').hidden = false;
+  const base = location.href.split('#')[0];
+  $('guestUrl').value = base;
+  $('copyUrl').onclick = async()=>{ try{await navigator.clipboard.writeText(base); $('copyUrl').textContent='복사됨'}catch(e){ $('guestUrl').select(); } setTimeout(()=>$('copyUrl').textContent='복사',1500) };
+
+  let S = store.get('dq_host') || {phase:'idle', round:1, order:[]};
+  const people = new Map();           // id -> {name, rel, seen}
+  const saved = store.get('dq_people') || [];
+  saved.forEach(p=>people.set(p.id,p));
+
+  const save = ()=>{ store.set('dq_host',S); };
+  const broadcast = ()=>{ save(); pub(T.state, S, true); render(); };
+
+  handlers[T.buzz] = d=>{
+    if(S.phase!=='open' || d.round!==S.round || !d.id || S.order.some(o=>o.id===d.id)) return;
+    S.order.push({id:String(d.id).slice(0,20), name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t:Date.now()});
+    if(S.order.length===1) S.firstAt = Date.now();
+    broadcast();
+  };
+  handlers[T.hello] = d=>{
+    if(!d.id) return;
+    people.set(d.id,{id:String(d.id).slice(0,20),name:String(d.name||'').slice(0,12),rel:String(d.rel||'').slice(0,12),seen:Date.now()});
+    store.set('dq_people',[...people.values()]);
+    renderPeople();
+  };
+  onConnect = ()=>{ client.subscribe([T.buzz,T.hello]); pub(T.state,S,true); pub(T.ask,{t:Date.now()}); };
+
+  $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[]}; broadcast(); };
+  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[]}; broadcast(); };
+
+  function render(){
+    const first = S.order[0];
+    $('hPhase').textContent = S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
+    $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
+    $('hWho').textContent = first ? first.name : '-';
+    $('hRel').textContent = first ? `은우의 ${first.rel}` : (S.phase==='open'?'하객 버튼이 켜져 있어요':'시작 버튼을 누르면 하객 버튼이 켜져요');
+    $('hRound').textContent = `· ${S.round}번째 문제`;
+    $('hStart').textContent = S.phase==='open' ? '다음 문제 시작' : '시작';
+    const ol = $('hOrder'); ol.textContent='';
+    if(!S.order.length){ const li=document.createElement('li'); li.append(span('아직 아무도 누르지 않았어요'),span('')); ol.append(li); }
+    S.order.forEach((o,i)=>{
+      const li=document.createElement('li');
+      const a=document.createElement('span'); const r=document.createElement('b'); r.className='rank'; r.textContent=(i+1)+'등'; a.append(r, document.createTextNode(`${o.name} (${o.rel})`));
+      li.append(a, span(i===0?'':`+${((o.t-S.order[0].t)/1000).toFixed(2)}초`)); ol.append(li);
+    });
+  }
+  function renderPeople(){
+    const ul=$('hPeople'); ul.textContent='';
+    const list=[...people.values()].sort((a,b)=>b.seen-a.seen);
+    $('hCount').textContent=list.length;
+    list.forEach(p=>{ const li=document.createElement('li'); li.append(span(p.name), span(p.rel)); ul.append(li); });
+  }
+  function span(t){ const s=document.createElement('span'); s.textContent=t; return s; }
+  render(); renderPeople();
+}
+
+/* ===== 하객 ===== */
+else {
+  let me = store.get('dq_me');
+  let S = {phase:'idle', round:0, order:[]};
+  let pressedRound = store.get('dq_pressed') || -1;
+  let rel = '';
+
+  // 관계 칩
+  const chips = $('relChips');
+  [...RELS,'기타'].forEach(r=>{
+    const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=r; b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{ rel=r; [...chips.children].forEach(c=>c.setAttribute('aria-pressed', c===b)); $('relEtc').hidden = r!=='기타'; if(r==='기타') $('relEtc').focus(); };
+    chips.append(b);
+  });
+
+  function show(view){ $('vJoin').hidden = view!=='join'; $('vBuzz').hidden = view!=='buzz'; }
+
+  $('joinForm').onsubmit = e=>{
+    e.preventDefault();
+    const name=$('name').value.trim(); const r = rel==='기타' ? $('relEtc').value.trim() : rel;
+    if(!name){ $('joinErr').textContent='이름을 입력해 주세요'; return; }
+    if(!r){ $('joinErr').textContent='은우와의 관계를 골라 주세요'; return; }
+    me={name, rel:r}; store.set('dq_me',me); $('joinErr').textContent='';
+    enter();
+  };
+  $('leave').onclick = ()=>{
+    show('join'); $('name').value=me?.name||'';
+    const hit=[...chips.children].find(c=>c.textContent===me?.rel);
+    (hit || chips.lastChild).click(); if(!hit && me){ $('relEtc').value=me.rel; }
+  };
+
+  function hello(){ if(me) pub(T.hello,{id:myId,...me}); }
+  function enter(){ show('buzz'); $('meName').textContent=me.name; $('meRel').textContent='은우의 '+me.rel; hello(); render(); }
+
+  handlers[T.state] = d=>{ if(typeof d.round!=='number') return; const changed = d.round!==S.round; S=d; if(changed && navigator.vibrate && d.phase==='open') navigator.vibrate(80); render(); };
+  handlers[T.ask] = ()=>hello();
+  onConnect = ()=>{ client.subscribe([T.state,T.ask]); hello(); };
+  setInterval(hello, 45000);
+
+  $('buzz').onclick = ()=>{
+    if(S.phase!=='open' || pressedRound===S.round) return;
+    pressedRound=S.round; store.set('dq_pressed',pressedRound);
+    pub(T.buzz,{id:myId, round:S.round, ...me});
+    if(navigator.vibrate) navigator.vibrate(150);
+    render();
+  };
+
+  function render(){
+    const btn=$('buzz'), st=$('status'), sub=$('sub'), stage=$('stage');
+    const first=S.order?.[0];
+    const myRank=(S.order||[]).findIndex(o=>o.id===myId);
+    btn.classList.remove('win'); stage.classList.remove('live');
+    btn.textContent='정답!';
+    if(S.phase!=='open'){
+      btn.disabled=true; st.innerHTML=''; st.append('사회자가 퀴즈를 시작하면', document.createElement('br'), '버튼이 켜져요'); sub.textContent='';
+    } else if(first){
+      btn.disabled=true;
+      if(myRank===0){ btn.classList.add('win'); btn.textContent='1등!'; st.textContent='내가 제일 빨랐어요! 정답을 말해주세요'; sub.textContent=''; }
+      else { st.textContent=`${first.name}님이 가장 먼저 눌렀어요`; sub.textContent = myRank>0 ? `나는 ${myRank+1}번째로 눌렀어요` : `은우의 ${first.rel}`; }
+    } else if(pressedRound===S.round){
+      btn.disabled=true; st.textContent='눌렀어요! 결과를 기다리는 중…'; sub.textContent='';
+    } else {
+      btn.disabled=false; stage.classList.add('live'); st.textContent='지금 누르세요!'; sub.textContent='정답을 알면 가장 먼저 꾹!';
+    }
+  }
+
+  if(me) enter(); else show('join');
+}
+
+connect();
+}
+</script>
+</body>
+</html>
