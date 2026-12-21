@@ -277,7 +277,7 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
   /* 머리카락 퀴즈: 왼쪽 큰 사진, 오른쪽 진행 */
   body.host .qov{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr);column-gap:26px;align-content:start;padding:16px 24px}
   body.host .qov>*{grid-column:2}
-  body.host .qov #qPic,body.host .qov #aPic{grid-column:1;grid-row:1/7;width:min(calc(100vh - var(--sb) - 44px),calc(100vw - 230px - 520px));margin:0;align-self:start}
+  body.host .qov #qPic,body.host .qov #aPic,body.host .qov #nBoard{grid-column:1;grid-row:1/7;width:min(calc(100vh - var(--sb) - 44px),calc(100vw - 230px - 520px));margin:0;align-self:start}
   body.host .qov h2{font-size:34px;margin:0 0 2px}
   body.host .qov .qsub{margin:0 0 10px}
   body.host .qflow{flex-wrap:nowrap;gap:6px;margin:0 auto 8px;justify-content:center}
@@ -296,6 +296,29 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
   body.host .sov{padding:24px 28px}
   body.host .sov h2{font-size:clamp(34px,6vh,58px)}
 }
+/* 숫자 퀴즈 */
+.nboard{position:relative;width:min(520px,58vh,100%);margin:0 auto;aspect-ratio:1;border-radius:22px;background:#fff;box-shadow:0 8px 0 #f1dfc4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;padding:12% 7% 7%;text-align:center;container-type:inline-size}
+.nboard>b{position:absolute;left:12px;top:12px;padding:3px 14px;border-radius:999px;background:var(--main);color:#fff;font:400 24px/1.3 Jua,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.nboard .nq{margin:0;font:400 clamp(20px,7.4cqw,46px)/1.3 Jua,system-ui,sans-serif;color:var(--ink);word-break:keep-all}
+.nboard .nbig{font:400 clamp(30px,12.5cqw,96px)/1.1 Jua,system-ui,sans-serif;color:var(--main2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nboard .nbig.wait{color:#dcc9ae}
+.nboard .nwin{font:400 clamp(16px,5.2cqw,32px)/1.35 Jua,system-ui,sans-serif;color:#1f7a55;background:#dff5ea;border-radius:14px;padding:6px 16px;word-break:keep-all}
+.nboard .nwin[hidden]{display:none}
+.gnum[hidden],.nform[hidden],.ncard[hidden],.nans[hidden]{display:none}
+.gnum h3{font-family:Jua,system-ui,sans-serif;font-weight:400;text-align:center;font-size:21px;margin:4px 0 8px}
+.ncard{background:#fff;border-radius:16px;box-shadow:0 4px 0 #f1dfc4;padding:14px 16px;text-align:center}
+.ncard b{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--main);color:#fff;font:400 16px/1.4 Jua,system-ui,sans-serif}
+.ncard p{margin:8px 0 0;font:400 22px/1.35 Jua,system-ui,sans-serif;color:var(--ink);word-break:keep-all}
+.ncard .nans{margin-top:10px;font:400 30px/1.2 Jua,system-ui,sans-serif;color:#1f7a55}
+.nform{margin-top:14px}
+.nrow{display:flex;align-items:center;gap:8px;background:#fffdf8;border-radius:16px;border:2px solid #ecdcc4;padding:4px 16px}
+.nrow:focus-within{border-color:var(--main)}
+.nrow input{flex:1;min-width:0;width:auto;border:0;padding:8px 0;background:transparent;font:400 30px/1.3 Jua,system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.nrow span{font:400 26px/1 Jua,system-ui,sans-serif;color:var(--main2)}
+.nko{text-align:right;color:#8a7864;font-size:15px;min-height:22px;margin:6px 6px 0}
+.nform .btn{margin-top:6px}
+.gnum .status{margin-top:16px;font-size:20px;min-height:0;text-align:center}
+.gnum .small{text-align:center}
 </style>
 </head>
 <body>
@@ -349,6 +372,17 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
     <div class="apicks" id="gaPicks"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></div>
     <div class="status" id="gaStatus"></div>
     <div class="small" id="gaSub"></div>
+  </div>
+  <div class="gnum" id="gNum" hidden><h3>숫자 퀴즈 · 은우 기저귀</h3>
+    <ol class="gq-rules" id="gnRules">
+      <li><i>1</i><span>사회자가 문제를 내면 <b>숫자를 적어서 제출</b>해요</span></li>
+      <li><i>2</i><span><b>마감 전까지</b> 몇 번이든 고칠 수 있어요</span></li>
+      <li><i>3</i><span>정답에 <b>가장 가까운 사람이 1등!</b> 차이가 같으면 먼저 낸 사람</span></li>
+    </ol>
+    <div class="ncard" id="gnCard" hidden><b id="gnTag"></b><p id="gnQ"></p><div class="nans" id="gnAns" hidden></div></div>
+    <form class="nform" id="gnForm" hidden autocomplete="off"><div class="nrow"><input id="gnIn" inputmode="numeric" enterkeyhint="done" placeholder="숫자 입력" aria-label="내 답"><span id="gnUnit"></span></div><div class="nko" id="gnKo"></div><button class="btn green" id="gnGo" type="submit">제출</button></form>
+    <div class="status" id="gnStatus"></div>
+    <div class="small" id="gnSub"></div>
   </div>
   <div class="azoom" id="aZoom" hidden><img alt="진짜 은우 찾기 사진 크게 보기"><span>눌러서 닫기</span></div>
   <div class="stage" id="stage">
@@ -446,6 +480,20 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
   <div class="qside" id="aSide"></div>
 </div>
 
+<!-- 숫자 퀴즈 (사회자) -->
+<div class="qov" id="numOv" hidden>
+  <h2>숫자 퀴즈 · 은우 기저귀</h2>
+  <p class="qsub" id="nWho"></p>
+  <div class="qflow" id="nFlow"></div>
+  <div class="nboard" id="nBoard"></div>
+  <div class="qlist" id="nList"></div>
+  <div class="qbtns">
+    <button class="btn green" id="nNext">1번 문제 시작</button>
+    <button class="btn gray" id="nClose">게임 끝내기</button>
+  </div>
+  <div class="qside" id="nSide"></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>window.mqtt||document.write('<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"><\/script>')</script>
 <script>
@@ -491,6 +539,19 @@ const AI = {
     {n:5, answer:4, img:'', reveal:''}
   ]
 };
+// 숫자 퀴즈: 하객이 숫자를 적어 내고, 정답에 가장 가까운 사람이 1등 (차이가 같으면 먼저 낸 사람)
+const NUM = {
+  q: [
+    {q:'은우가 오늘까지 쓴 기저귀는 모두 몇 장일까요?', short:'몇 장?', unit:'장', answer:3878},
+    {q:'그 기저귀 값은 모두 얼마일까요?', short:'얼마?', unit:'원', answer:1818350}
+  ]
+};
+const numFmt = (v, u) => Number(v).toLocaleString('ko-KR') + (u||'');
+// 읽기 쉽게: 1818350 → '181만 8,350원'
+const numKo = (v, u) => { const m = Math.floor(v/10000), r = v%10000; return (m ? m.toLocaleString('ko-KR')+'만' : '') + (r || !m ? (m ? ' ' : '') + r.toLocaleString('ko-KR') : '') + u; };
+const numOver = S => S.num && S.nrev && S.nr >= NUM.q.length;
+// 순위: 차이가 작은 순, 같으면 먼저 낸 순 (테스트는 순위에서 빠짐)
+const numRank = S => { const q = NUM.q[(S.nr||1)-1]; return Object.entries(S.nv||{}).filter(([id,o])=>!isTester(o.name)).map(([id,o])=>({id, ...o, d:Math.abs(o.v-q.answer)})).sort((a,b)=>a.d-b.d || a.t-b.t); };
 // 문제 이름: 연습문제는 '연습문제', 나머지는 1번 문제부터
 const aiNo = r => r - AI.q.slice(0, r-1).filter(q=>q.practice).length;
 const aiLabel = r => AI.q[r-1].practice ? '연습문제' : `${aiNo(r)}번 문제`;
@@ -599,6 +660,8 @@ const PROGRAM = [
    say:['다음은 은우 머리카락 찾기! 사진이 한 장씩 나오는데, 몇 장인지는 비밀입니다.','은우 머리 같으면 5초 안에 \'은우다!\'를 눌러 주세요. 은우가 아닌데 누르면 게임 끝까지 탈락이에요.','은우 머리는 딱 한 장! 끝까지 안 누르면 기회가 날아가요. 가장 먼저 맞힌 분께 선물을 드립니다.']},
   {t:'AI 진짜 은우 찾기', d:'5문제 · 끝까지 살아남기', go:'ai',
    say:['다음은 \'AI 시대, 진짜 은우를 찾아라!\' 사진 속 여러 은우 중 진짜 은우는 딱 한 명! 나머지는 AI가 만든 가짜예요.','10초 안에 휴대폰에서 진짜 은우 번호를 골라 주세요. 틀리거나 안 고르면 탈락입니다.','다섯 문제 끝까지 살아남은 분들께 선물을 드립니다! 먼저 연습문제 하나 해 볼게요.']},
+  {t:'숫자 퀴즈', d:'은우 기저귀 몇 장? 얼마?', go:'num',
+   say:['이번엔 숫자 퀴즈입니다! 은우가 태어나서 오늘까지 쓴 기저귀, 과연 몇 장일까요?','휴대폰에 숫자를 적어서 제출해 주세요. 마감 전까지는 고칠 수 있어요.','정답에 가장 가까운 분이 1등! 두 번째 문제는 그 기저귀 값입니다.']},
   {t:'돌잡이', d:'무엇을 잡을까?',
    say:['이제 오늘의 하이라이트, 돌잡이 시간입니다!','은우가 무엇을 잡을지 함께 지켜봐 주세요. 셋, 둘, 하나!'],
    tips:['돌잡이 물건 예: 연필(공부), 실(건강·장수), 돈(부자), 마이크(인기), 판사봉(법조인), 청진기(의사)','사진·영상 찍을 사람 정해 두기']},
@@ -705,14 +768,15 @@ if(isHost){
   function goStep(i, init){
     step = Math.max(0, Math.min(PROGRAM.length-1, i)); store.set('dq_step', step); renderProg();
     const p = PROGRAM[step];
-    if(p.go==='hair'){ $('stepOv').hidden = true; closeAi(init); if(!init || S.quiz) $('hQuiz').click(); return; }
+    if(p.go==='hair'){ $('stepOv').hidden = true; closeAi(init); closeNum(init); if(!init || S.quiz) $('hQuiz').click(); return; }
     // 머리카락 퀴즈를 떠나면: 시작 전이거나 끝난 게임은 정리, 진행 중이면 그대로 두고 화면만 닫기
     if(!$('quizOv').hidden || S.quiz){
       $('quizOv').hidden = true;
       if(S.quiz && !init && (!S.qi || (S.qrev && S.qi===QUIZ.answer))){ S = {phase:'idle', round:S.round+1, order:[]}; broadcast(); }
     }
-    if(p.go==='ai'){ $('stepOv').hidden = true; openAi(); return; }
-    closeAi(init);
+    if(p.go==='ai'){ $('stepOv').hidden = true; closeNum(init); openAi(); return; }
+    if(p.go==='num'){ $('stepOv').hidden = true; closeAi(init); openNum(); return; }
+    closeAi(init); closeNum(init);
     document.body.style.overflow = p.go==='buzz' ? '' : 'hidden';
     if(p.go==='buzz'){ $('stepOv').hidden = true; window.scrollTo(0,0); }
     else showStepPage(p, step);
@@ -737,6 +801,13 @@ if(isHost){
   const F = store.get('dq_fouls') || {};
   const fouled = (r,id) => (F[r]||[]).some(o=>o.id===id);
   handlers[T.buzz] = d=>{
+    if(d.guess!=null){   // 숫자 퀴즈: 숫자 내기 (마감 전까지 고칠 수 있음)
+      if(!S.num || S.phase!=='open' || d.round!==S.round || !d.id) return;
+      const id = String(d.id).slice(0,20), v = Math.round(+d.guess);
+      if(!(v>=0 && v<1e10)) return;
+      S.nv = {...(S.nv||{}), [id]:{v, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t:Date.now()}};
+      broadcast(); return;
+    }
     if(d.pick){   // AI 진짜 은우 찾기: 번호 고르기 (0초 전까지 바꿀 수 있음)
       if(!S.ai || S.phase!=='open' || d.round!==S.round || !d.id) return;
       const id = String(d.id).slice(0,20), n = +d.pick;
@@ -877,7 +948,7 @@ if(isHost){
   // ===== AI 시대, 진짜 은우를 찾아라 (사회자) =====
   function openAi(){
     const ai = PROGRAM.findIndex(x=>x.go==='ai'); if(ai>=0 && step!==ai){ step=ai; store.set('dq_step',step); renderProg(); }
-    $('stepOv').hidden = true; $('quizOv').hidden = true;
+    $('stepOv').hidden = true; $('quizOv').hidden = true; $('numOv').hidden = true;
     $('aiOv').hidden = false; document.body.style.overflow='hidden';
     if(!S.ai){ clearInterval(aiTimer); S = {phase:'idle', round:S.round+1, order:[], ai:1, ar:0, apick:{}, aout:[], alog:[], alock:false, arev:false}; broadcast(); } else render();
   }
@@ -985,9 +1056,105 @@ if(isHost){
         p=> thisOut.includes(p.id) ? mk(p,'new','', '이번') : mk(p));
   }
 
+  // ===== 숫자 퀴즈 (사회자) =====
+  function openNum(){
+    const ni = PROGRAM.findIndex(x=>x.go==='num'); if(ni>=0 && step!==ni){ step=ni; store.set('dq_step',step); renderProg(); }
+    $('stepOv').hidden = true; $('quizOv').hidden = true; $('aiOv').hidden = true;
+    $('numOv').hidden = false; document.body.style.overflow='hidden';
+    if(!S.num){ S = {phase:'idle', round:S.round+1, order:[], num:1, nr:0, nv:{}, nlock:false, nrev:false, nlog:[]}; broadcast(); } else render();
+  }
+  // 숫자 퀴즈 화면을 떠날 때: 시작 전이거나 끝난 게임은 정리, 진행 중이면 그대로 두고 화면만 닫기
+  function closeNum(init){
+    if($('numOv').hidden && !S.num) return;
+    $('numOv').hidden = true;
+    if(S.num && !init && (!S.nr || numOver(S))){ S = {phase:'idle', round:S.round+1, order:[]}; broadcast(); }
+  }
+  // 사회자 버튼 하나로: 문제 시작 → 마감 → 정답 공개 → 다음 문제
+  $('nNext').onclick = ()=>{
+    if(!S.num) return;
+    if(S.phase==='open'){ S = {...S, phase:'idle', round:S.round+1, nlock:true}; broadcast(); return; }
+    if(S.nlock){
+      const rk = numRank(S), w = rk[0];
+      S = {...S, nlock:false, nrev:true, nlog:[...(S.nlog||[]), {r:S.nr, n:rk.length, win: w ? {id:w.id, name:w.name, rel:w.rel, v:w.v, d:w.d} : null}]};
+      broadcast(); return;
+    }
+    if(S.nr && (!S.nrev || S.nr >= NUM.q.length)) return;
+    S = {...S, phase:'open', round:S.round+1, order:[], nr:(S.nr||0)+1, nv:{}, nlock:false, nrev:false}; broadcast();
+  };
+  let numEndAsk = 0, numAnim = 0;
+  $('nClose').onclick = ()=>{
+    if(S.num && S.nr && !numOver(S) && Date.now()-numEndAsk > 3000){ numEndAsk = Date.now(); $('nClose').textContent='한 번 더 누르면 끝'; setTimeout(()=>{ $('nClose').textContent='게임 끝내기'; }, 3000); return; }
+    $('numOv').hidden = true; document.body.style.overflow='';
+    S = {phase:'idle', round:S.round+1, order:[]}; broadcast();
+  };
+  function renderNumHost(){
+    if(!S.num) return;
+    const r = S.nr||0, q = r ? NUM.q[r-1] : null, over = numOver(S), nv = S.nv||{}, log = S.nlog||[];
+    $('nWho').textContent = !r ? '정답(사회자만): ' + NUM.q.map((x,i)=>`${i+1}번 ${numFmt(x.answer,x.unit)}`).join(' · ') : `${r}번 문제 · 정답 ${numFmt(q.answer,q.unit)}` + (S.nrev ? '' : ' (사회자만 보여요)');
+    // 큰 판: 문제 → 마감 → 정답이 0부터 올라가며 공개
+    const B = $('nBoard'), key = r + '|' + (S.nrev ? 'rev' : S.nlock ? 'lock' : S.phase);
+    if(B.dataset.key !== key){
+      B.dataset.key = key; B.textContent = ''; cancelAnimationFrame(numAnim);
+      const tag = document.createElement('b'); tag.textContent = r ? `${r}번 문제` : '숫자 퀴즈';
+      const qq = document.createElement('p'); qq.className = 'nq'; qq.textContent = r ? q.q : '은우 기저귀, 숫자로 맞혀 보세요!';
+      const big = document.createElement('div'); big.className = 'nbig';
+      const win = document.createElement('div'); win.className = 'nwin'; win.hidden = true;
+      B.append(tag, qq, big, win);
+      if(S.nrev){
+        const L = log.find(x=>x.r===r), w = L && L.win;
+        win.textContent = w ? `1등 ${w.name} · ${numFmt(w.v,q.unit)}` + (w.d ? ` (${numFmt(w.d,q.unit)} 차이)` : ' 딱 맞혔어요!') : '제출한 사람이 없어요';
+        const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1800;
+        const tick = now=>{ const k = Math.min(1, (now-t0)/dur), e = 1-Math.pow(1-k,3); big.textContent = numFmt(Math.round(q.answer*e), q.unit); if(k<1) numAnim = requestAnimationFrame(tick); else win.hidden = false; };
+        numAnim = requestAnimationFrame(tick);
+      } else { big.className = 'nbig wait'; big.textContent = !r ? '?' : S.nlock ? '마감!' : '?'; }
+    }
+    // 문제 진행 막대
+    const F = $('nFlow'); F.textContent = '';
+    for(let k=1; k<=NUM.q.length; k++){
+      const L = log.find(x=>x.r===k), now = k===r && !L;
+      const st = document.createElement('div'); st.className = 'qstep' + (now ? ' now' : L ? ' done' : '');
+      const th = document.createElement('div'); th.className = 'th'; th.textContent = k;
+      const cap = document.createElement('div');
+      cap.textContent = L ? (L.win ? '1등 ' + L.win.name : '제출 없음') : now ? (S.phase==='open' ? '받는 중' : S.nlock ? '마감' : '지금') : NUM.q[k-1].short;
+      st.append(th, cap); F.append(st);
+    }
+    // 하객 목록: 낸 사람 | 안 낸 사람
+    const all = new Map([...people.values()].map(p=>[p.id,p])); Object.entries(nv).forEach(([id,o])=>{ if(!all.has(id)) all.set(id,{id,...o}); });
+    const sent = Object.entries(nv).map(([id,o])=>({id,...o})), notSent = [...all.values()].filter(p=>!nv[p.id]);
+    const L = $('nList'); L.textContent = '';
+    const line = (label, text)=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent=label; d.append(b, ' ', text); L.append(d); };
+    const rk = r ? numRank(S) : [];
+    if(r && S.phase==='open') line('제출', `${sent.length} / ${all.size}명`);
+    else if(S.nlock) line('마감', `${sent.length}명 제출 · 정답 공개를 눌러 주세요`);
+    else if(S.nrev) rk.slice(0,3).forEach((o,i)=>line(`${i+1}등`, `${o.name} · ${numFmt(o.v,q.unit)} ` + (o.d ? `(${numFmt(o.d,q.unit)} 차이)` : '(딱 맞힘!)')));
+    if(S.nrev && !rk.length) line('결과', '제출한 사람이 없어요');
+    const nb = $('nNext');
+    const stp = !r ? 'first' : S.phase==='open' ? 'lock' : S.nlock ? 'show' : over ? 'end' : 'next';
+    nb.textContent = {first:'1번 문제 시작', lock:'마감하기', show:'정답 공개', end:'게임 끝!', next:`${r+1}번 문제 시작`}[stp];
+    nb.disabled = stp==='end';
+    nb.className = 'btn' + (stp==='lock' || stp==='show' ? '' : ' green');
+    if(Date.now()-numEndAsk > 3000) $('nClose').textContent = '게임 끝내기';
+    const Sd = $('nSide'); Sd.textContent = ''; Sd.className = 'qside cols';
+    const col = (cls, title, list, chip)=>{
+      const c=document.createElement('div'); c.className='qcol '+cls;
+      const h=document.createElement('div'); h.className='h'; h.textContent=title;
+      const w=document.createElement('div'); w.className='pcs';
+      if(!list.length){ const n=document.createElement('span'); n.className='none'; n.textContent='없어요'; w.append(n); }
+      list.forEach(p=>w.append(chip(p)));
+      c.append(h, w); Sd.append(c);
+    };
+    const mk = (name, cls, tag)=>{ const d=document.createElement('span'); d.className='pc'+(cls?' '+cls:''); if(tag){ const i=document.createElement('i'); i.textContent=tag; d.append(i); } d.append(name); return d; };
+    if(!r){ Sd.style.gridTemplateColumns = '1fr'; col('alive', `입장한 하객 ${all.size}명`, [...all.values()], p=>mk(p.name)); return; }
+    const order = S.nrev ? [...rk, ...sent.filter(o=>isTester(o.name))] : sent.sort((a,b)=>a.v-b.v);
+    Sd.style.gridTemplateColumns = `${order.length+4}fr ${notSent.length+4}fr`;
+    col('alive', S.nrev ? `순위 (${rk.length}명)` : `낸 사람 ${sent.length}명`, order,
+        o=>{ const i = rk.indexOf(o); return mk(`${o.name} ${numFmt(o.v)}`, S.nrev && i===0 ? 'win' : '', S.nrev ? (i>=0 ? `${i+1}등` : '테스트') : ''); });
+    col('out', `안 낸 사람 ${notSent.length}명`, notSent, p=>mk(p.name, S.phase==='open' ? 'nop' : ''));
+  }
+
   function render(){
     const first = S.order[0];
-    renderQuizHost(); renderAiHost();
+    renderQuizHost(); renderAiHost(); renderNumHost();
     $('hPhase').textContent = S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = first ? first.name : '-';
@@ -1014,6 +1181,7 @@ if(isHost){
     list.forEach(p=>{ const li=document.createElement('li'); li.append(span(p.name), span(p.rel)); ul.append(li); });
     if(S.quiz) renderQuizHost();
     if(S.ai) renderAiHost();
+    if(S.num) renderNumHost();
   }
   function span(t){ const s=document.createElement('span'); s.textContent=t; return s; }
   render(); renderPeople();
@@ -1192,7 +1360,48 @@ else {
     if(pressedRound===S.round || rank>=0){ set('off','','눌렀어요! 정답은 사회자가 공개해요', rank>=0 ? `${rank+1}번째로 눌렀어요` : ''); return; }
     stage.classList.add('live'); set('','', S.cd>0 ? `은우 머리 같으면 꾹! (${S.cd})` : '은우 머리 같으면 꾹!','틀리면 탈락! 끝까지 안 누르면 기회가 날아가요');
   }
+  // ===== 숫자 퀴즈 (하객) =====
+  let nInR = -1, nSent = {round:-1, v:null};
+  const nIn = $('gnIn');
+  function numHelp(){ const q = NUM.q[(S.nr||1)-1], v = +nIn.value.replace(/\D/g,''); $('gnKo').textContent = nIn.value ? numKo(v, q.unit) : ''; }
+  nIn.addEventListener('input', ()=>{ const d = nIn.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,10); nIn.value = d ? Number(d).toLocaleString('ko-KR') : ''; numHelp(); });
+  $('gnForm').addEventListener('submit', e=>{
+    e.preventDefault(); if(!me || !S.num || S.phase!=='open') return;
+    const d = nIn.value.replace(/\D/g,''); if(!d){ nIn.focus(); return; }
+    nSent = {round:S.round, v:+d};
+    pub(T.buzz, {id:myId, round:S.round, guess:+d, ...me});
+    if(navigator.vibrate) navigator.vibrate(60);
+    nIn.blur(); render();
+  });
+  function renderNum(){
+    const on = !!S.num; $('gNum').hidden = !on;
+    if(!on) return false;
+    $('stage').hidden = true; $('gAi').hidden = true; $('gQuiz').hidden = true; $('aZoom').hidden = true; $('vBuzz').classList.remove('quizmode');
+    const r = S.nr||0, q = r ? NUM.q[r-1] : null, open = S.phase==='open' && r>0;
+    if(nInR !== r){ nInR = r; nIn.value = ''; $('gnKo').textContent = ''; }
+    $('gnRules').hidden = !!r; $('gnCard').hidden = !r;
+    if(q){ $('gnTag').textContent = `${r}번 문제`; $('gnQ').textContent = q.q; $('gnUnit').textContent = q.unit; }
+    const mv = (S.nv||{})[myId], mine = mv ? mv.v : (open && nSent.round===S.round ? nSent.v : null);
+    $('gnForm').hidden = !open;
+    $('gnGo').textContent = mine!=null ? '고쳐서 다시 내기' : '제출';
+    $('gnAns').hidden = !S.nrev; if(S.nrev && q) $('gnAns').textContent = '정답 ' + numFmt(q.answer, q.unit);
+    const set = (a, c)=>{ $('gnStatus').textContent = a; $('gnSub').textContent = c||''; };
+    if(!r) return set('곧 문제가 나와요!', '규칙을 읽고 기다려 주세요'), true;
+    if(open) return (mine!=null ? set(`${numFmt(mine,q.unit)} 냈어요!`, '마감 전까지 고칠 수 있어요') : set('숫자를 적고 제출을 눌러 주세요', '정답에 가장 가까우면 1등!')), true;
+    if(S.nlock) return set('마감! 사회자가 곧 정답을 공개해요', mine!=null ? `내 답 ${numFmt(mine,q.unit)}` : '이번 문제는 못 냈어요'), true;
+    if(S.nrev){
+      const rk = numRank(S), w = rk[0], i = rk.findIndex(o=>o.id===myId);
+      const wt = w ? `1등 ${w.name}님 · ${numFmt(w.v,q.unit)}` + (w.d ? ` (${numFmt(w.d,q.unit)} 차이)` : ' 딱 맞혔어요!') : '제출한 사람이 없어요';
+      const more = numOver(S) ? '' : ' · 다음 문제를 기다려 주세요';
+      if(i===0) set(w.d ? '1등! 🎁 가장 가까웠어요' : '딱 맞혔어요! 🎁 1등', '사회자에게 손을 들어 주세요');
+      else if(mine!=null) set(`내 답 ${numFmt(mine,q.unit)} · ` + (mine===q.answer ? '딱 맞혔어요!' : `${numFmt(Math.abs(mine-q.answer),q.unit)} 차이`) + (i>0 ? ` (${i+1}등)` : ''), wt + more);
+      else set('정답 공개!', wt + more);
+      return true;
+    }
+    set('다음 문제를 기다려요', ''); return true;
+  }
   function render(){
+    if(renderNum()) return;
     if(renderAi()) return;
     if(renderQuiz()) return renderQuizButton();
     const btn=$('buzz'), st=$('status'), sub=$('sub'), stage=$('stage');
