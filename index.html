@@ -53,6 +53,38 @@ background:radial-gradient(circle at 35% 30%,#ff9f84,var(--main) 55%,var(--main2
 .host .wrap{max-width:980px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px}
 @media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+/* 사회자: 왼쪽 돌잔치 순서 메뉴 */
+.prog{position:fixed;left:0;top:0;bottom:0;width:230px;z-index:30;background:#fff;box-shadow:4px 0 0 #f1dfc4;padding:18px 12px;overflow:auto;display:flex;flex-direction:column}
+.prog h4{font:400 21px/1.2 Jua,system-ui,sans-serif;margin:2px 6px 4px;color:var(--main2)}
+.prog p{margin:0 6px 12px;font-size:13px;color:#9a8a76}
+.prog ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.prog li{display:block;padding:0;border:0;flex:none}
+.prog li span:last-child{color:inherit;white-space:normal}
+.prog li button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:7px 10px;background:#fbf3e6;font:inherit;font-size:16px;line-height:1.25;color:var(--ink);cursor:pointer}
+.prog li button i{flex:none;width:28px;height:28px;border-radius:50%;background:#f1dfc4;color:#8a7864;font:400 16px/28px Jua,system-ui,sans-serif;font-style:normal;text-align:center}
+.prog li button small{display:block;font-size:12px;color:#9a8a76}
+.prog li.done button{color:#a0917e}
+.prog li.done button i{background:var(--ok);color:#fff}
+.prog li.now button{background:var(--main);color:#fff;box-shadow:0 4px 0 var(--main2)}
+.prog li.now button i{background:#fff;color:var(--main2)}
+.prog li.now button small{color:#ffe3d8}
+.prog .pnext{margin-top:auto;padding-top:14px}
+.prog .pnext .btn{margin-top:0;font-size:18px;padding:13px}
+.prog[hidden]{display:none}
+body.host{padding-left:230px}
+body.host .qov{left:230px}
+@media(max-width:900px){
+  .prog{position:sticky;width:auto;bottom:auto;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px;box-shadow:0 4px 0 #f1dfc4;overflow-x:auto}
+  .prog h4,.prog p{display:none}
+  .prog ol{flex-direction:row;gap:6px;flex:none}
+  .prog li span:last-child{white-space:nowrap}
+  .prog li button{white-space:nowrap;padding:8px 10px;font-size:14px}
+  .prog li button small{display:none}
+  .prog .pnext{margin:0;padding:0}
+  .prog .pnext .btn{white-space:nowrap;padding:8px 12px;font-size:15px;width:auto}
+  body.host{padding-left:0}
+  body.host .qov{left:0;top:58px}
+}
 .winner{text-align:center;padding:26px 16px}
 .winner .who{font-family:Jua,system-ui,sans-serif;font-size:clamp(40px,8vw,72px);line-height:1.1;margin:8px 0}
 .winner .rel{font-size:22px;color:#7a6a58}
@@ -161,6 +193,14 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
   <div class="me"><b id="meName"></b> · <span id="meRel"></span><br><button class="link" id="leave">정보 수정하기</button></div>
 </div>
 
+<!-- 사회자: 돌잔치 순서 (왼쪽 메뉴) -->
+<nav class="prog" id="prog" hidden>
+  <h4>은우 돌잔치 순서</h4>
+  <p>누르면 지금 순서로 표시돼요</p>
+  <ol id="progList"></ol>
+  <div class="pnext"><button class="btn green" id="progNext">다음 순서 ▶</button></div>
+</nav>
+
 <!-- 사회자 -->
 <div class="wrap" id="vHost" hidden>
   <div class="top"><span class="badge">사회자 화면</span><h1>은우 돌잔치 퀴즈</h1></div>
@@ -260,6 +300,21 @@ const T = {state:`${ROOM}/state`, buzz:`${ROOM}/buzz`, hello:`${ROOM}/hello`, as
 
 const $ = id => document.getElementById(id);
 const isHost = location.hash === '#' + HOST_KEY;
+// 돌잔치 순서 (사회자 화면 왼쪽 메뉴). 순서를 바꾸려면 이 목록만 고치면 돼요.
+// go: 'buzz' = 버튼 퀴즈 화면, 'hair' = 머리카락 사진 퀴즈 열기
+const PROGRAM = [
+  {t:'하객 입장 · 식사', d:'퀴즈 링크 보내기'},
+  {t:'개식 선언', d:'사회자 인사'},
+  {t:'은우 입장', d:'박수로 맞이하기'},
+  {t:'성장 영상', d:'첫 1년 돌아보기'},
+  {t:'가족 인사', d:'엄마 아빠 한마디'},
+  {t:'버튼 퀴즈', d:'선착순 정답 맞히기', go:'buzz'},
+  {t:'머리카락 퀴즈', d:'은우 머리 찾기 (6장)', go:'hair'},
+  {t:'돌잡이', d:'무엇을 잡을까?'},
+  {t:'감사 인사 · 케이크', d:'축하 노래'},
+  {t:'경품 추첨', d:'선물 나눔'},
+  {t:'폐식 · 가족사진', d:'단체 사진'}
+];
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let myId = store.get('dq_id');
@@ -286,6 +341,30 @@ let onConnect = ()=>{};
 if(isHost){
   document.body.classList.add('host');
   $('vHost').hidden = false;
+  // 왼쪽 순서 메뉴
+  let step = store.get('dq_step') ?? 0;
+  function renderProg(){
+    const ol = $('progList'); ol.textContent = '';
+    PROGRAM.forEach((p,i)=>{
+      const li = document.createElement('li'); li.className = i<step ? 'done' : i===step ? 'now' : '';
+      const b = document.createElement('button'); b.type='button';
+      const n = document.createElement('i'); n.textContent = i<step ? '✓' : i+1;
+      const tx = document.createElement('span'); tx.textContent = p.t;
+      if(p.d){ const sm=document.createElement('small'); sm.textContent=p.d; tx.append(sm); }
+      b.append(n, tx); b.onclick = ()=>goStep(i); li.append(b); ol.append(li);
+    });
+    $('progNext').disabled = step >= PROGRAM.length-1;
+    $('progNext').textContent = step >= PROGRAM.length-1 ? '마지막 순서' : '다음: ' + PROGRAM[step+1].t;
+  }
+  function goStep(i){
+    step = Math.max(0, Math.min(PROGRAM.length-1, i)); store.set('dq_step', step); renderProg();
+    const g = PROGRAM[step].go;
+    if(g==='hair') $('hQuiz').click();
+    else if(!$('quizOv').hidden && !S.quiz){ $('quizOv').hidden = true; document.body.style.overflow=''; }
+  }
+  $('progNext').onclick = ()=>goStep(step+1);
+  $('prog').hidden = false;
+  setTimeout(renderProg);
   const base = location.href.split('#')[0];
   $('guestUrl').value = base;
   $('copyUrl').onclick = async()=>{ try{await navigator.clipboard.writeText(base); $('copyUrl').textContent='복사됨'}catch(e){ $('guestUrl').select(); } setTimeout(()=>$('copyUrl').textContent='복사',1500) };
