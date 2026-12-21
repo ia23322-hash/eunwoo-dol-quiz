@@ -698,8 +698,8 @@ if(isHost){
   function renderQuizHost(){
     if(!S.quiz) return;
     const total = QUIZ.order.length, over = S.qrev && S.qi===QUIZ.answer;
-    fillPic($('qPic'), S.qi||0, quizVerdict(S), !!S.qfull); setCd($('qPic'), S.qi && S.cd!=null && !S.qrev ? S.cd : null);   // 공개하면 숫자는 지움
-    $('qWho').textContent = !S.qi ? `사진 ${total}장 · ${QUIZ.answer}번째가 은우 (사회자만 보여요)` : `${S.qi} / ${total}번째 사진` + (S.qi===QUIZ.answer ? ' · 은우 사진!' : ' · 은우 아님');
+    fillPic($('qPic'), S.qi||0, quizVerdict(S), !!S.qfull, true); setCd($('qPic'), S.qi && S.cd!=null && !S.qrev ? S.cd : null);   // 공개하면 숫자는 지움
+    $('qWho').textContent = !S.qi ? `사진 ${total}장 · ${QUIZ.answer}번째가 은우 (사회자만 보여요)` : `${S.qi} / ${total}번째 사진 · ` + (S.qrev ? (S.qi===QUIZ.answer ? '은우 머리 맞아요! 🎉' : wrongText(S.qi)) : (S.qi===QUIZ.answer ? '은우 사진!' : '은우 아님'));   // 공개 결과는 사진 위 띠 대신 여기
     const L = $('qList'); L.textContent = '';
     const line = (label, names)=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent=label; d.append(b, ' ', names); L.append(d); };
     const names = S.order.map((o,i)=>`${i+1}. ${o.name}`+(S.qrev && isTester(o.name) ? '(테스트·탈락 없음)' : '')).join('  ');
