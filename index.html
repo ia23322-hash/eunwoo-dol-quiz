@@ -178,6 +178,8 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .sbar .sbb{display:flex;flex-direction:column;gap:6px;justify-content:center}
 .sbar .sbb button{border:0;border-radius:12px;padding:9px 18px;font:400 17px/1.2 Jua,system-ui,sans-serif;color:#fff;background:var(--ok);cursor:pointer;box-shadow:0 3px 0 #23875e}
 .sbar .sbb button.g{background:#fbf3e6;color:#8a7864;box-shadow:0 3px 0 #ecdcc4;font-size:14px;padding:7px 12px}
+.sbar .sbb .fs{display:flex;gap:6px}
+.sbar .sbb .fs button{flex:1;padding:6px 8px;font-size:16px;white-space:nowrap}
 .sbar .sbb button:disabled{background:var(--mute);box-shadow:0 3px 0 #a0917e;cursor:default}
 .qov[hidden],.sov[hidden]{display:none}
 /* 모니터(가로 901px 이상): 사회자 화면은 스크롤 없이 한 화면에 */
@@ -207,6 +209,7 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
   body.host #hOrder li,body.host #hPeople li{padding:3px 2px;font-size:15px;gap:6px}
   body.host #hPeople li span:last-child{font-size:12px}
   body.host #hOrder li:nth-child(n+7){display:none}
+  body.host #hOrder li:only-child{grid-column:1/-1}
   body.host #vHost .winner .who{font-size:clamp(40px,7vh,64px)}
   body.host #vHost .share input{padding:9px 12px}
   body.host #vHost .share button{padding:9px 14px}
@@ -283,7 +286,7 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 <div class="sbar" id="sBar" hidden>
   <div class="sbl"><b id="sbTitle">사회자 멘트</b><span id="sbMsg"></span></div>
   <textarea id="sbText" spellcheck="false" aria-label="사회자 멘트"></textarea>
-  <div class="sbb"><button type="button" id="sbSave">저장</button><button type="button" class="g" id="sbReset">기본 멘트로</button></div>
+  <div class="sbb"><button type="button" id="sbSave">저장</button><div class="fs"><button type="button" class="g" id="sbFsDn" aria-label="글자 작게">가−</button><button type="button" class="g" id="sbFsUp" aria-label="글자 크게">가+</button></div></div>
 </div>
 
 <!-- 사회자: 순서별 화면 (게임이 아닌 순서) -->
@@ -482,16 +485,33 @@ if(isHost){
     $('sbText').value = saved ? SAY[p.t] : sayDefault(p);
     $('sbMsg').textContent = saved ? '저장한 멘트 (이 컴퓨터 브라우저에 저장됨)' : '기본 멘트 · 고쳐 쓰고 저장을 누르세요';
     $('sbSave').disabled = true;
+    if(typeof sayFs !== 'undefined') fitBar();
   }
-  $('sbText').addEventListener('input', ()=>{ $('sbSave').disabled = false; $('sbMsg').textContent = '저장 안 됨 · 저장을 눌러 주세요'; });
+  $('sbText').addEventListener('input', ()=>{ fitBar(); $('sbSave').disabled = false; $('sbMsg').textContent = '저장 안 됨 · 저장을 눌러 주세요'; });
   $('sbSave').addEventListener('click', ()=>{
     const p = PROGRAM[step]; SAY[p.t] = $('sbText').value; store.set('dq_say', SAY);
     $('sbSave').disabled = true;
     const t = new Date(); $('sbMsg').textContent = `저장됨 ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')} · 이 컴퓨터 브라우저에 저장돼요`;
   });
-  $('sbReset').addEventListener('click', ()=>{
-    const p = PROGRAM[step]; delete SAY[p.t]; store.set('dq_say', SAY); barKey = null; renderBar();
-  });
+  // 멘트 글자 크기 (가− / 가+), 이 브라우저에 기억
+  let sayFs = store.get('dq_sayfs') || 18;
+  // 멘트가 다 보이도록 칸 높이를 글자 크기·줄 수에 맞춤 (화면의 45%까지)
+  function fitBar(){
+    const ta = $('sbText'), base = Math.round(150 + (sayFs-18)*3.4);
+    document.body.style.setProperty('--sb', base + 'px');
+    if(innerWidth < 901) return;
+    const need = base + (ta.scrollHeight - ta.clientHeight);
+    if(need > base) document.body.style.setProperty('--sb', Math.min(need + 4, Math.round(innerHeight*0.45)) + 'px');
+  }
+  addEventListener('resize', ()=>fitBar());
+  function applyFs(){
+    $('sbText').style.fontSize = sayFs + 'px';
+    fitBar();
+    $('sbFsDn').disabled = sayFs <= 14; $('sbFsUp').disabled = sayFs >= 32;
+  }
+  $('sbFsDn').addEventListener('click', ()=>{ sayFs = Math.max(14, sayFs-2); store.set('dq_sayfs', sayFs); applyFs(); });
+  $('sbFsUp').addEventListener('click', ()=>{ sayFs = Math.min(32, sayFs+2); store.set('dq_sayfs', sayFs); applyFs(); });
+  applyFs();
   $('sBar').hidden = false;
   function showStepPage(p, i){
     $('sNum').textContent = (i+1) + ' / ' + PROGRAM.length;
