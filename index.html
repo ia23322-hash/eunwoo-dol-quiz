@@ -170,8 +170,9 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .qside b{font-family:Jua,system-ui,sans-serif;font-weight:400;color:var(--main2);font-size:18px}
 .qside .row{display:flex;gap:8px}
 .qside .row>b{flex:none;min-width:92px}
-.qbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;max-width:640px;margin:18px auto 0}
+.qbtns{display:grid;grid-template-columns:2fr 1fr;gap:10px;max-width:640px;margin:18px auto 0}
 .qbtns .btn{margin-top:0;font-size:19px;padding:14px 8px}
+.qbtns #qNext{font-size:22px}
 /* 사진 퀴즈 (하객 폰) */
 .gq h3{font-family:Jua,system-ui,sans-serif;font-weight:400;text-align:center;font-size:21px;margin:4px 0 8px}
 .gq .qpic{width:min(100%,44vh);border-radius:16px;box-shadow:0 4px 0 #f1dfc4}
@@ -367,7 +368,6 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
   <div class="qlist" id="qList"></div>
   <div class="qbtns">
     <button class="btn green" id="qNext">첫 사진 보여주기</button>
-    <button class="btn" id="qShow">사진 공개</button>
     <button class="btn gray" id="qClose">게임 끝내기</button>
   </div>
   <div class="qside" id="qSide"></div>
@@ -632,31 +632,34 @@ if(isHost){
   };
   // 사진을 띄우면 3, 2, 1 카운트 → 0이 되면 자동으로 정답·오답
   let cdTimer = 0;
-  $('qNext').onclick = ()=>{
+  // 사회자 버튼 하나로 진행: 첫 사진 → (3,2,1,0 카운트 후 마감) → 정답 공개 → 다음 사진 → … → 게임 끝
+  $('qNext').onclick = ()=>{ if(S.qi && S.qlock) judge(); else nextPic(); };
+  function nextPic(){
     if(S.qi >= QUIZ.order.length || (S.qrev && S.qi===QUIZ.answer) || S.cd>0) return;
-    S = {...qkeep(), phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], qi:S.qi+1, qrev:false, qfull:false, cd:QUIZ.count}; broadcast();
+    if(S.qlock) return;
+    S = {...qkeep(), phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], qi:S.qi+1, qrev:false, qfull:false, qlock:false, cd:QUIZ.count}; broadcast();
     clearInterval(cdTimer);
     cdTimer = setInterval(()=>{
       if(!S.quiz || S.phase!=='open' || S.cd==null){ clearInterval(cdTimer); return; }
       if(S.cd > 1){ S = {...S, cd:S.cd-1}; broadcast(); }
-      else { clearInterval(cdTimer); judge(); }
+      else { clearInterval(cdTimer); lockPic(); }
     }, 1000);
-  };
-  // 사회자: 원본(풀샷) 사진 공개
-  $('qShow').onclick = ()=>{
-    if(!S.qi || !S.qrev || S.qfull) return;
-    S = {...S, qfull:true}; broadcast();
-  };
+  }
+  // 0초: 정답은 아직 비밀, 하객 버튼만 마감 (공개는 사회자가)
+  function lockPic(){
+    if(!S.qi || S.qrev || S.qlock) return;
+    S = {...S, phase:'idle', round:S.round+1, cd:0, qlock:true}; broadcast();
+  }
   function judge(){
     if(!S.qi || S.qrev) return;
     const ok = S.qi===QUIZ.answer;
-    S = {...S, phase:'idle', round:S.round+1, qrev:true, cd:0,
+    S = {...S, phase:'idle', qrev:true, qfull:true, qlock:false, cd:0,
          qout: ok ? (S.qout||[]) : [...new Set([...(S.qout||[]), ...S.order.filter(o=>!isTester(o.name)).map(o=>o.id)])],
          qwin: ok ? (S.order[0]||null) : null,
          qlog: [...(S.qlog||[]), {k:S.qi, ok, n:S.order.length, out: ok ? [] : S.order.filter(o=>!isTester(o.name) && !(S.qout||[]).includes(o.id)).map(o=>o.name)}]};
     broadcast();
   };
-  setTimeout(()=>{ if(S.quiz && S.phase==='open' && S.cd!=null && !S.qrev) judge(); }, 0);
+  setTimeout(()=>{ if(S.quiz && S.phase==='open' && S.cd!=null && !S.qrev) lockPic(); }, 0);   // 카운트 중에 새로고침하면 바로 마감
   $('qClose').onclick = ()=>{
     if(S.qi && !(S.qrev && S.qi===QUIZ.answer) && !confirmEnd()) return;
     clearInterval(cdTimer);
@@ -674,12 +677,13 @@ if(isHost){
     const line = (label, names)=>{ const d=document.createElement('div'); const b=document.createElement('b'); b.textContent=label; d.append(b, ' ', names); L.append(d); };
     const names = S.order.map((o,i)=>`${i+1}. ${o.name}`+(S.qrev && isTester(o.name) ? '(테스트·탈락 없음)' : '')).join('  ');
     if(over) line('1등', S.qwin ? `${S.qwin.name} (은우의 ${S.qwin.rel})` : '아무도 못 맞혔어요');
-    else if(S.qi) line(S.qrev ? '이번 탈락' : S.cd>0 ? `누른 사람 (${S.cd})` : '누른 사람', names || (S.phase==='open' ? '아직 없어요' : '없어요'));
+    else if(S.qi) line(S.qrev ? '이번 탈락' : S.qlock ? '마감 · 누른 사람' : S.cd>0 ? `누른 사람 (${S.cd})` : '누른 사람', names || (S.phase==='open' ? '아직 없어요' : '없어요'));
     if(S.qi && (S.qout||[]).length) line('탈락 누적', (S.qout.length)+'명');
-    $('qNext').textContent = !S.qi ? '첫 사진 보여주기' : (over ? '게임 끝!' : S.qi>=total ? '마지막 사진' : '다음 사진');
-    $('qNext').disabled = S.qi>=total || over || S.cd>0;
-    $('qShow').disabled = !S.qi || !S.qrev || !!S.qfull;
-    $('qShow').textContent = S.qfull ? '공개됨' : '사진 공개';
+    const nb = $('qNext'), done = over || S.qi>=total;
+    const step = !S.qi ? 'first' : S.cd>0 ? 'count' : S.qlock ? 'show' : done ? 'end' : 'next';
+    nb.textContent = {first:'첫 사진 보여주기', count:`카운트 중… ${S.cd}`, show:'정답 공개', end:'게임 끝!', next: S.qi+1>=total ? '마지막 사진' : '다음 사진'}[step];
+    nb.disabled = step==='count' || step==='end';
+    nb.className = 'btn' + (step==='show' ? '' : ' green');
     if(!(Date.now()-endAsk < 3000)) $('qClose').textContent = '게임 끝내기';
     renderFlow(total, over);
   }
@@ -694,7 +698,7 @@ if(isHost){
       else th.textContent = k;
       if(L){ const i=document.createElement('i'); if(L.ok){ i.className='ok'; i.textContent='은우'; } else { i.textContent = L.out.length ? '-'+L.out.length : '0'; if(!L.out.length) i.className='z'; } th.append(i); }
       const cap = document.createElement('div');
-      cap.textContent = L ? (L.ok ? (S.qwin ? '1등 '+S.qwin.name : '정답 공개') : (L.out.length ? L.out.length+'명 탈락' : '탈락 없음')) : now ? (S.phase==='open' ? '지금 진행 중' : '지금 사진') : (k===QUIZ.answer ? '마지막' : '대기');
+      cap.textContent = L ? (L.ok ? (S.qwin ? '1등 '+S.qwin.name : '정답 공개') : (L.out.length ? L.out.length+'명 탈락' : '탈락 없음')) : now ? (S.phase==='open' ? '지금 진행 중' : S.qlock ? '마감' : '지금 사진') : (k===QUIZ.answer ? '마지막' : '대기');
       st.append(th, cap); F.append(st);
     }
     const Sd = $('qSide'); Sd.textContent = '';
@@ -801,6 +805,7 @@ else {
     // 시작 전(대기 중이거나, 정답자가 나온 뒤 다음 문제 전)에 누르면 다음 문제는 쉬기
     const quizOn = !!S.quiz, tester = isTester(me.name);
     if(quizOn && ((!tester && (S.qout||[]).includes(myId)) || (S.qrev && S.qi===QUIZ.answer))) return;   // 탈락했거나 게임 끝
+    if(quizOn && S.qlock) return;   // 마감 후 공개 전: 눌러도 아무 일 없음 (쉬기 아님)
     if(quizOn && S.qrev && Date.now()-revAt < 2000) return;   // 0초 직후에 늦게 누른 건 무시 (쉬기 아님)
     const early = S.phase!=='open' || (!quizOn && first && Date.now()-winnerSeenAt > 1500);
     if(early){
@@ -842,13 +847,14 @@ else {
     }
     if(out){ set('foul','탈락', S.qrev && rank>=0 ? '앗, 은우가 아니었어요!' : '탈락했어요', '이번 게임이 끝날 때까지 응원해 주세요'); return; }
     if(!S.qi){ set('off','','곧 첫 사진이 나와요!','규칙을 읽고 기다려 주세요'); return; }
+    if(S.qlock){ set('off','마감','마감! 이제 누를 수 없어요', (rank>=0 ? `${rank+1}번째로 눌렀어요 · ` : '') + '사회자가 곧 정답을 공개해요'); return; }
     if(S.phase!=='open'){
       if(foulRound===S.round) set('foul','쉬는 중','앗! 사진이 나오기 전에 눌렀어요','다음 사진은 쉬어야 해요');
       else set('off','', S.qrev ? '은우가 아니었어요! 다음 사진을 기다려요' : '다음 사진을 기다려요','사진이 몇 장 남았는지는 비밀! 미리 누르면 한 장 쉬어요');
       return;
     }
     if(foulRound===S.round){ set('foul','쉬는 중','이번 사진은 쉬어요','사진이 나오기 전에 눌렀어요'); return; }
-    if(pressedRound===S.round || rank>=0){ set('off','','눌렀어요! 0초가 되면 정답이 나와요', rank>=0 ? `${rank+1}번째로 눌렀어요` : ''); return; }
+    if(pressedRound===S.round || rank>=0){ set('off','','눌렀어요! 정답은 사회자가 공개해요', rank>=0 ? `${rank+1}번째로 눌렀어요` : ''); return; }
     stage.classList.add('live'); set('','', S.cd>0 ? `은우 머리 같으면 꾹! (${S.cd})` : '은우 머리 같으면 꾹!','틀리면 탈락! 끝까지 안 누르면 기회가 날아가요');
   }
   function render(){
