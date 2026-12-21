@@ -96,6 +96,19 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .qrev .jua{font-size:clamp(28px,5vw,46px);text-align:center;line-height:1.25}
 .qbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;max-width:640px;margin:20px auto 0}
 .qbtns .btn{margin-top:0;font-size:19px;padding:14px 8px}
+/* 사진 퀴즈 (하객 폰) */
+.gq h3{font-family:Jua,system-ui,sans-serif;font-weight:400;text-align:center;font-size:22px;margin:6px 0 10px}
+.gq .qgrid{grid-template-columns:repeat(6,1fr);gap:8px}
+.gq .qt{grid-column:span 2;border-radius:12px;box-shadow:0 3px 0 #f1dfc4}
+.gq .qt:nth-child(4){grid-column:2/span 2}
+.gq .qt b{left:6px;top:6px;width:30px;height:30px;font-size:19px;line-height:30px}
+.gq.shown .qt{opacity:.3}
+.gq.shown .qt.ok{opacity:1;outline:4px solid var(--ok);outline-offset:-4px}
+.gq.shown .qt.ok b{background:var(--ok)}
+.quizmode .stage{gap:12px;padding:12px 0;flex:none}
+.quizmode .status{font-size:20px;min-height:0}
+.quizmode .buzz{width:min(42vw,170px);font-size:30px}
+.quizmode .buzz.foul{font-size:24px}
 </style>
 </head>
 <body>
@@ -129,6 +142,7 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 <!-- 하객: 버튼 -->
 <div class="wrap" id="vBuzz" hidden>
   <div class="top"><span class="badge">은우 돌잔치 퀴즈</span></div>
+  <div class="gq" id="gQuiz" hidden><h3 id="gqTitle"></h3><div class="qgrid" id="gqGrid"></div></div>
   <div class="stage" id="stage">
     <div class="status" id="status">사회자가 퀴즈를 시작하면<br>버튼이 켜져요</div>
     <button class="buzz" id="buzz" disabled>정답!</button>
@@ -278,8 +292,8 @@ if(isHost){
   };
   onConnect = ()=>{ client.subscribe([T.buzz,T.hello]); pub(T.state,S,true); pub(T.ask,{t:Date.now()}); };
 
-  $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[]}; broadcast(); };
-  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[]}; broadcast(); };
+  $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], quiz:S.quiz||0, shown:false}; broadcast(); };
+  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[], quiz:S.quiz||0, shown:false}; broadcast(); };
 
   // 사진 퀴즈
   let quizBuilt = false;
@@ -297,12 +311,13 @@ if(isHost){
       $('qAnsTxt').textContent = `정답은 ${QUIZ.answer}번, 은우!`;
     }
     $('quizOv').classList.remove('shown'); $('qRev').hidden = true; $('qShow').textContent='정답 공개';
-    $('quizOv').hidden = false; document.body.style.overflow='hidden'; render();
+    $('quizOv').hidden = false; document.body.style.overflow='hidden';
+    S.quiz = 1; S.shown = false; broadcast();   // 하객 폰에도 사진을 띄움
   }
   $('hQuiz').onclick = openQuiz;
-  $('qClose').onclick = ()=>{ $('quizOv').hidden = true; document.body.style.overflow=''; };
+  $('qClose').onclick = ()=>{ $('quizOv').hidden = true; document.body.style.overflow=''; S.quiz = 0; S.shown = false; broadcast(); };
   $('qStart').onclick = ()=>$('hStart').click();
-  $('qShow').onclick = ()=>{ const on = !$('quizOv').classList.toggle('shown') ? false : true; $('qRev').hidden = !on; $('qShow').textContent = on ? '정답 숨기기' : '정답 공개'; if(on) $('qRev').scrollIntoView({behavior:'smooth',block:'center'}); };
+  $('qShow').onclick = ()=>{ const on = !$('quizOv').classList.toggle('shown') ? false : true; $('qRev').hidden = !on; $('qShow').textContent = on ? '정답 숨기기' : '정답 공개'; if(on) $('qRev').scrollIntoView({behavior:'smooth',block:'center'}); S.shown = on; broadcast(); };
 
   function render(){
     const first = S.order[0];
@@ -414,7 +429,22 @@ else {
     render();
   };
 
+  let gqBuilt = false;
+  function renderQuiz(){
+    const on = !!S.quiz;
+    $('gQuiz').hidden = !on; $('vBuzz').classList.toggle('quizmode', on);
+    if(on && !gqBuilt){
+      gqBuilt = true; $('gqTitle').textContent = QUIZ.title;
+      QUIZ.imgs.forEach((src,i)=>{
+        const d=document.createElement('div'); d.className='qt'+(i+1===QUIZ.answer?' ok':'');
+        const img=document.createElement('img'); img.src=src; img.alt=(i+1)+'번 사진';
+        const n=document.createElement('b'); n.textContent=i+1; d.append(img,n); $('gqGrid').append(d);
+      });
+    }
+    $('gQuiz').classList.toggle('shown', on && !!S.shown);
+  }
   function render(){
+    renderQuiz();
     const btn=$('buzz'), st=$('status'), sub=$('sub'), stage=$('stage');
     const first=S.order?.[0];
     const myRank=(S.order||[]).findIndex(o=>o.id===myId);
