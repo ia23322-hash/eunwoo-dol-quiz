@@ -319,6 +319,60 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .nform .btn{margin-top:6px}
 .gnum .status{margin-top:16px;font-size:20px;min-height:0;text-align:center}
 .gnum .small{text-align:center}
+/* 사회자 화면: 블랙 스타일 (하객 폰 화면은 그대로) */
+body.host{--bg:#0f0f10;--ink:#f3f1ee;--card:#1b1b1d;--mute:#4a4a4f;--d1:#1b1b1d;--d2:#252528;--d3:#313135;--dl:#3a3a3f;--dt:#a3a3a8;--dt2:#7c7c82;background:var(--bg);color:var(--ink);color-scheme:dark}
+body.host .card{background:var(--d1);box-shadow:none;border:1px solid var(--dl)}
+body.host .top p,body.host .winner .rel,body.host .small,body.host li span:last-child,body.host .qsub,body.host .sov .d{color:var(--dt)}
+body.host .badge{background:var(--d3);color:var(--ink)}
+body.host li{border-bottom-color:var(--dl)}
+body.host input,body.host select{background:var(--d2);border-color:var(--dl);color:var(--ink)}
+body.host .share button{background:var(--d3);color:var(--ink)}
+body.host .btn:disabled,body.host .btn.green:disabled{background:#3a3a3f;color:#8c8c92;box-shadow:0 5px 0 #26262a}
+body.host .btn.gray{background:#3a3a3f;box-shadow:0 5px 0 #232326}
+body.host .conn{background:var(--d2);color:var(--dt);box-shadow:none}
+body.host .prog{background:#0a0a0b;box-shadow:none;border-right:1px solid var(--dl)}
+body.host .prog p,body.host .prog li button small{color:var(--dt2)}
+body.host .prog li button{background:var(--d1);color:var(--ink)}
+body.host .prog li button i{background:var(--d3);color:var(--dt)}
+body.host .prog li.done button{color:var(--dt2)}
+body.host .prog li.done button i{background:var(--ok);color:#fff}
+body.host .prog li.now button{background:var(--main);color:#fff;box-shadow:0 4px 0 var(--main2)}
+body.host .prog li.now button i{background:#fff;color:var(--main2)}
+body.host .prog li.now button small{color:#ffe3d8}
+body.host .sbar{background:#0a0a0b;border-bottom:1px solid var(--dl)}
+body.host .sbar .sbl span{color:var(--dt2)}
+body.host .sbar textarea{background:var(--d1);border-color:var(--dl);color:var(--ink)}
+body.host .sbar textarea:focus{border-color:var(--main);outline:none}
+body.host .sbar .sbb button.g{background:var(--d2);color:var(--dt);box-shadow:0 3px 0 #0a0a0b}
+body.host .sbar .sbb button:disabled{background:#3a3a3f;color:#8c8c92;box-shadow:0 3px 0 #232326}
+body.host .sov .num{background:rgba(255,122,89,.16);color:#ff9a7f}
+body.host .sov .say{background:var(--d1);box-shadow:none;border:1px solid var(--dl)}
+body.host .sov .tips{background:var(--d1);color:var(--dt);border:1px solid var(--dl)}
+body.host .sov .tips b{color:var(--dt)}
+body.host .qpic,body.host .nboard{background:var(--d1);box-shadow:none;border:1px solid var(--dl)}
+body.host .qpic.apic img{background:var(--d1)}
+body.host .qpic .empty{background:repeating-linear-gradient(45deg,#1b1b1d 0 14px,#212124 14px 28px);color:var(--dt2)}
+body.host .qlist{color:var(--dt)}
+body.host .qlist b,body.host .qside b{color:#ff9a7f}
+body.host .qstep{color:var(--dt2)}
+body.host .qstep .th{background:var(--d2);color:#5c5c62}
+body.host .qstep.now{color:#ff9a7f}
+body.host .qstep.now .th{border-color:var(--main);box-shadow:0 0 0 3px rgba(255,122,89,.25)}
+body.host .qside{background:var(--d1);box-shadow:none;border:1px solid var(--dl);color:var(--dt)}
+body.host .qcol .h{color:#ff9a7f}
+body.host .qcol.out .h,body.host .qcol .h small,body.host .qcol .none{color:var(--dt2)}
+body.host .pc{background:var(--d2);color:#dcdcdf}
+body.host .pc.press{background:rgba(255,122,89,.14);border-color:var(--main);color:#ffb39e}
+body.host .pc.new{background:rgba(224,80,60,.16);border-color:#e0503c;color:#ff8f7d}
+body.host .pc.win{background:rgba(47,174,122,.16);border-color:#2fae7a;color:#6fe0ac}
+body.host .pc.nop{background:transparent;border-color:#4a4a4f;color:var(--dt2)}
+body.host .nboard .nq{color:var(--ink)}
+body.host .nboard .nbig{color:#ff8a6b}
+body.host .nboard .nbig.wait{color:#3f3f44}
+body.host .nboard .nwin{background:rgba(47,174,122,.16);color:#6fe0ac}
+body.host .prog li span:last-child{color:inherit}
+body.host .phase{color:var(--dt)}
+body.host .phase.open{color:#4fd39a}
 </style>
 </head>
 <body>
