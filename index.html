@@ -319,6 +319,88 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .nform .btn{margin-top:6px}
 .gnum .status{margin-top:16px;font-size:20px;min-height:0;text-align:center}
 .gnum .small{text-align:center}
+/* 돌잡이 예측 투표 */
+.gdol[hidden],.dolov-msg[hidden]{display:none}
+.gdol h3{font-family:Jua,system-ui,sans-serif;font-weight:400;text-align:center;font-size:21px;margin:4px 0 4px}
+.gdol .status{margin:2px 0 0;font-size:20px;min-height:0;text-align:center}
+.gdol .small{text-align:center;margin-bottom:10px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ditem{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 10px 10px;border-radius:16px;background:#fff;box-shadow:0 4px 0 #f1dfc4;border:3px solid transparent;text-align:left;font:inherit;color:var(--ink);cursor:default;min-width:0;transition:opacity .3s,transform .3s}
+button.ditem:not(:disabled){cursor:pointer}
+button.ditem:not(:disabled):active{transform:translateY(2px)}
+.ditem .dh{display:flex;align-items:center;gap:7px;min-width:0}
+.ditem .de{font-size:30px;line-height:1;flex:none}
+.ditem .dt{font:400 20px/1.15 Jua,system-ui,sans-serif;min-width:0}
+.ditem .dt small{display:block;font:400 13px/1.2 "Gowun Dodum",system-ui,sans-serif;color:#8a7b6b}
+.ditem .dn{margin-left:auto;flex:none;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#f6efe4;color:#8a7b6b;font:400 16px/26px Jua,system-ui,sans-serif;text-align:center}
+.ditem .dvs{display:flex;flex-wrap:wrap;gap:4px 6px;min-height:20px}
+.ditem.mine{border-color:var(--main);background:#fff7f1}
+.ditem.mine .dn{background:var(--main);color:#fff}
+.ditem.ans{border-color:#2fae7a;background:#effbf5}
+.ditem.ans .dn{background:#2fae7a;color:#fff}
+.ditem.dim{opacity:.42}
+.ditem .dbadge{position:absolute;right:8px;top:-12px;padding:2px 10px;border-radius:999px;background:#2fae7a;color:#fff;font:400 14px/1.4 Jua,system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.dvt{display:inline-flex;flex-direction:column;align-items:center;width:48px;min-width:0}
+.dvt .fc{display:block;width:38px;height:38px}
+.dvt .fc svg{display:block;width:100%;height:100%}
+.dvt b{font:400 11px/1.2 "Gowun Dodum",system-ui,sans-serif;color:#5e4f3f;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvt.self b{color:var(--main2);font-weight:700}
+.dvt.win .fc{border-radius:50%;box-shadow:0 0 0 3px #ffcf4a}
+.dvt.pop{animation:dpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dpop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.dvt.pop{animation:none}}
+.dempty{font-size:12px;color:#b9a994}
+/* 사회자 돌잡이 화면 */
+#dolOv .dboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1100px;margin:14px auto 0}
+#dolOv .ditem{padding:14px 16px;gap:10px}
+#dolOv .ditem .de{font-size:44px}
+#dolOv .ditem .dt{font-size:30px}
+#dolOv .ditem .dt small{font-size:16px}
+#dolOv .ditem .dn{min-width:38px;height:38px;border-radius:19px;font-size:24px;line-height:38px}
+#dolOv .ditem .dbadge{font-size:20px;top:-15px}
+#dolOv .dvt{width:calc(var(--fcs,60px) + 18px)}
+#dolOv .dvt .fc{width:var(--fcs,60px);height:var(--fcs,60px)}
+#dolOv .dvt b{font-size:clamp(14px,1.9vh,20px)}
+#dolOv .dvs{gap:6px 10px}
+body.host #dolOv{--fcs:clamp(46px,7.6vh,88px)}
+#dolOv .ditem.pick{animation:dpulse 1.4s ease-in-out infinite}
+@keyframes dpulse{50%{border-color:var(--main)}}
+.dolov-msg{display:flex;align-items:center;justify-content:center;gap:16px;max-width:1100px;margin:14px auto 0;padding:10px 18px;border-radius:18px;background:#dff5ea;color:#1f7a55;font:400 28px/1.3 Jua,system-ui,sans-serif;text-align:center;flex-wrap:wrap}
+.dolov-msg .dvt{width:auto}
+.dolov-msg .dvt .fc{width:64px;height:64px}
+.dolov-msg .dvt b{font:400 24px/1.3 Jua,system-ui,sans-serif;color:inherit}
+.dolov-msg.spin{background:#fff3d6;color:#a86a00}
+@media (max-width:700px){ #dolOv .dboard{grid-template-columns:1fr 1fr} }
+@media (min-width:901px){
+  body.host #dolOv{display:flex;flex-direction:column;gap:0}
+  body.host #dolOv>*{grid-column:auto}
+  body.host #dolOv h2,body.host #dolOv .qsub{text-align:left}
+  body.host #dolOv .dtop{display:flex;align-items:flex-end;gap:20px}
+  body.host #dolOv .dtop>div{flex:1;min-width:0}
+  body.host #dolOv .dtop .qbtns{flex:none;width:420px;margin:0}
+  body.host #dolOv .dboard{flex:1;min-height:0;max-width:none;width:100%;grid-template-rows:repeat(2,minmax(0,1fr));margin-top:16px}
+  body.host #dolOv .ditem{overflow:hidden}
+  body.host #dolOv .ditem .dbadge{top:14px;right:70px}
+  body.host #dolOv .dvs{overflow:hidden;align-content:flex-start}
+  body.host #dolOv .dolov-msg{max-width:none;width:100%;margin-top:12px}
+  @media (max-height:800px){
+    body.host #dolOv .ditem{padding:10px 12px;gap:6px}
+    body.host #dolOv .ditem .de{font-size:32px}
+    body.host #dolOv .ditem .dt{font-size:24px}
+    body.host #dolOv .dolov-msg{font-size:22px;padding:6px 14px}
+    body.host #dolOv .dolov-msg .dvt .fc{width:46px;height:46px}
+  }
+}
+body.host #dolOv .ditem{background:var(--d1);box-shadow:none;border-color:var(--dl);color:var(--ink)}
+body.host #dolOv .ditem .dt small{color:var(--dt)}
+body.host #dolOv .ditem .dn{background:var(--d2);color:var(--dt)}
+body.host #dolOv .ditem.ans{border-color:#2fae7a;background:rgba(47,174,122,.13)}
+body.host #dolOv .ditem.ans .dn{background:#2fae7a;color:#fff}
+body.host #dolOv .ditem.dim{opacity:.32}
+body.host #dolOv .dvt b{color:#dcdcdf}
+body.host #dolOv .dempty{color:var(--dt2)}
+body.host .dolov-msg{background:rgba(47,174,122,.16);color:#6fe0ac}
+body.host .dolov-msg.spin{background:rgba(255,190,60,.14);color:#ffc75a}
 /* 사회자 화면: 블랙 스타일 (하객 폰 화면은 그대로) */
 body.host{--bg:#0f0f10;--ink:#f3f1ee;--card:#1b1b1d;--mute:#4a4a4f;--d1:#1b1b1d;--d2:#252528;--d3:#313135;--dl:#3a3a3f;--dt:#a3a3a8;--dt2:#7c7c82;background:var(--bg);color:var(--ink);color-scheme:dark}
 body.host .card{background:var(--d1);box-shadow:none;border:1px solid var(--dl)}
@@ -454,6 +536,11 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
     <div class="status" id="gnStatus"></div>
     <div class="small" id="gnSub"></div>
   </div>
+  <div class="gdol" id="gDol" hidden><h3>돌잡이 예측 · 은우는 무엇을 잡을까?</h3>
+    <div class="status" id="gdStatus"></div>
+    <div class="small" id="gdSub"></div>
+    <div class="dgrid" id="gdGrid"></div>
+  </div>
   <div class="azoom" id="aZoom" hidden><img alt="진짜 은우 찾기 사진 크게 보기"><span>눌러서 닫기</span></div>
   <div class="stage" id="stage">
     <div class="status" id="status">사회자가 퀴즈를 시작하면<br>버튼이 켜져요</div>
@@ -564,6 +651,20 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
   <div class="qside" id="nSide"></div>
 </div>
 
+<!-- 돌잡이 예측 투표 (사회자) -->
+<div class="qov" id="dolOv" hidden>
+  <div class="dtop">
+    <div><h2>돌잡이 예측 · 은우는 무엇을 잡을까?</h2>
+    <p class="qsub" id="dWho"></p></div>
+    <div class="qbtns">
+      <button class="btn" id="dNext">투표 마감</button>
+      <button class="btn gray" id="dClose">투표 끝내기</button>
+    </div>
+  </div>
+  <div class="dolov-msg" id="dMsg" hidden></div>
+  <div class="dboard" id="dBoard"></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>window.mqtt||document.write('<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"><\/script>')</script>
 <script>
@@ -665,6 +766,62 @@ const aiOver = S => S.ai && S.arev && S.ar >= AI.q.length;
 const iEyo = n => { const c = n.charCodeAt(n.length-1); return n + ((c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28) ? '이에요' : '예요'); };
 // 이름을 '테스트'로 들어오면 탈락·쉬기 없이 계속 누를 수 있음
 const isTester = n => String(n||'').replace(/\s+/g,'')==='테스트';
+// 돌잡이 예측 투표: 하객이 폰으로 물건을 고르면, 누가 어디 골랐는지 얼굴과 이름으로 모두에게 실시간 표시
+const DOL = [
+  {k:'pen',   e:'✏️', t:'연필',   m:'공부'},
+  {k:'thread',e:'🧵', t:'실',     m:'건강·장수'},
+  {k:'money', e:'💰', t:'돈',     m:'부자'},
+  {k:'mic',   e:'🎤', t:'마이크', m:'인기'},
+  {k:'gavel', e:'⚖️', t:'판사봉', m:'법조인'},
+  {k:'steth', e:'🩺', t:'청진기', m:'의사'} ];
+const dolItem = k => DOL.find(x=>x.k===k);
+const dolVoters = (S, k) => Object.entries(S.dv||{}).filter(([,o])=>o.k===k).map(([id,o])=>({id,...o})).sort((a,b)=>a.t-b.t);
+// 관계에 맞는 캐릭터 얼굴 (SVG, 이름·관계는 그림 모양만 고르고 글자로 들어가지 않음)
+const nameHash = n => { let h=0; for(const c of String(n||'')) h=(h*31+c.charCodeAt(0))>>>0; return h; };
+function faceKind(rel, name){
+  rel = String(rel||'');
+  if(/할머니/.test(rel)) return 'gma';
+  if(/할아버지/.test(rel)) return 'gpa';
+  if(/누나|언니/.test(rel)) return 'girl';
+  if(/형|오빠|동생/.test(rel)) return 'boy';
+  if(/고모부|이모부|삼촌|^아빠$/.test(rel)) return 'man';
+  if(/고모|이모|숙모|^엄마$/.test(rel)) return 'woman';
+  return ['man','woman','bob','curly'][nameHash(name)%4];
+}
+function faceSvg(rel, name){
+  const k = faceKind(rel, name), h = nameHash(name);
+  const hair = ['#3b2a20','#5b3a26','#2b2b30','#7b4b2a'][h%4], gray = '#d9d5cf', skin = ['#ffdcbf','#f6cfad','#ffe4cc'][h%3];
+  const back = {
+    woman:`<path d="M11 34Q11 11 32 11Q53 11 53 34V51Q53 57 47 57H17Q11 57 11 51Z" fill="${hair}"/>`,
+    girl:`<circle cx="11" cy="31" r="7.5" fill="${hair}"/><circle cx="53" cy="31" r="7.5" fill="${hair}"/><circle cx="14" cy="24" r="2.6" fill="#ff7a90"/><circle cx="50" cy="24" r="2.6" fill="#ff7a90"/>`,
+    bob:`<path d="M11 34Q11 12 32 12Q53 12 53 34V44Q53 49 48 49H16Q11 49 11 44Z" fill="${hair}"/>`,
+    gma:`<circle cx="32" cy="11" r="7.5" fill="${gray}"/>` }[k] || '';
+  const top = {
+    woman:`<path d="M13 33Q14 15 32 15Q50 15 51 33Q44 23 30 22Q20 24 13 33Z" fill="${hair}"/>`,
+    girl:`<path d="M13 32Q14 15 32 15Q50 15 51 32Q47 24 40 23Q36 27 32 24Q27 27 22 23Q16 25 13 32Z" fill="${hair}"/>`,
+    bob:`<path d="M12 32Q13 14 32 14Q51 14 52 32Q51 26 47 24H17Q13 26 12 32Z" fill="${hair}"/>`,
+    man:`<path d="M12 31Q12 13 32 13Q52 13 52 31Q50 23 44 21Q32 25 20 21Q14 23 12 31Z" fill="${hair}"/>`,
+    boy:`<path d="M12 31Q13 16 21 15L24 9L29 14L33 8L37 14L42 9L44 16Q52 18 52 31Q46 22 32 23Q18 22 12 31Z" fill="${hair}"/>`,
+    curly:`<g fill="${hair}"><circle cx="15" cy="28" r="6"/><circle cx="20" cy="20" r="7"/><circle cx="32" cy="16" r="8"/><circle cx="44" cy="20" r="7"/><circle cx="49" cy="28" r="6"/></g>`,
+    gma:`<path d="M12 34Q12 14 32 14Q52 14 52 34Q48 24 32 23Q16 24 12 34Z" fill="${gray}"/>`,
+    gpa:`<path d="M12 37Q10 26 17 22Q15 30 18 37Z M52 37Q54 26 47 22Q49 30 46 37Z" fill="${gray}"/><path d="M26 17Q32 15 38 17" stroke="#e8c4a4" stroke-width="1.6" fill="none"/>` }[k] || '';
+  const old = k==='gma' || k==='gpa';
+  const eyes = old
+    ? `<path d="M22 36Q25 33 28 36M36 36Q39 33 42 36" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="none" stroke="#8a6a4e" stroke-width="1.8"><circle cx="25" cy="35" r="5.6"/><circle cx="39" cy="35" r="5.6"/><path d="M30.6 35H33.4"/></g>`
+    : `<circle cx="25" cy="35" r="2.6" fill="#3a2a20"/><circle cx="39" cy="35" r="2.6" fill="#3a2a20"/><circle cx="25.9" cy="34.1" r=".8" fill="#fff"/><circle cx="39.9" cy="34.1" r=".8" fill="#fff"/>`;
+  const brows = k==='gpa' ? `<path d="M20 28.5Q25 26 29 28.5M35 28.5Q39 26 44 28.5" stroke="${gray}" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : '';
+  const stache = k==='gpa' ? `<path d="M24 44Q28 40.5 32 43Q36 40.5 40 44Q36 46.5 32 44.8Q28 46.5 24 44Z" fill="${gray}"/>` : '';
+  const mouth = k==='gpa' ? `<path d="M29 47.5Q32 49.5 35 47.5" stroke="#b5574a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : `<path d="M27 43Q32 48 37 43" stroke="#b5574a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${back}<circle cx="12.5" cy="37" r="4" fill="${skin}"/><circle cx="51.5" cy="37" r="4" fill="${skin}"/><circle cx="32" cy="35" r="20" fill="${skin}"/>${top}${brows}<ellipse cx="19.5" cy="42" rx="3.6" ry="2.4" fill="#ff8f8f" opacity=".45"/><ellipse cx="44.5" cy="42" rx="3.6" ry="2.4" fill="#ff8f8f" opacity=".45"/>${eyes}${stache}${mouth}</svg>`;
+}
+// 얼굴 + 이름 칩
+function voterChip(o, cls){
+  const d = document.createElement('span'); d.className = 'dvt' + (cls ? ' '+cls : '');
+  const f = document.createElement('span'); f.className = 'fc'; f.innerHTML = faceSvg(o.rel, o.name);
+  const b = document.createElement('b'); b.textContent = o.name;
+  d.append(f, b); d.title = o.rel ? `${o.name} (${o.rel})` : o.name; return d;
+}
 const quizSrc = k => { const n = QUIZ.order[k-1]; return n ? QUIZ.imgs[n-1] : ''; };
 const quizFull = k => { const n = QUIZ.order[k-1]; return n ? QUIZ.full[n-1] : ''; };
 function fillPic(box, k, verdict, full, bare){   // bare: 사진 위에 정답/오답 띠 없이 사진만 (하객 폰)
@@ -724,6 +881,12 @@ const PROGRAM = [
   {t:'가족 인사', d:'엄마 아빠 한마디',
    say:['다음은 은우 엄마 아빠의 감사 인사가 있겠습니다.','따뜻한 박수 부탁드립니다.'],
    tips:['엄마 아빠에게 마이크 전달']},
+  {t:'케이크 · 축하 노래', d:'다 함께 생일 축하',
+   say:['은우의 첫 생일을 축하하며 다 함께 생일 축하 노래를 불러 주세요!'],
+   tips:['케이크와 초, 라이터 준비']},
+  {t:'돌잡이', d:'예측 투표 → 은우의 선택', go:'dol',
+   say:['이제 오늘의 하이라이트, 돌잡이 시간입니다!','먼저 휴대폰으로 은우가 무엇을 잡을지 골라 주세요. 누가 어디에 걸었는지 화면에 바로 나와요!','투표 마감! 자, 은우의 선택은? 셋, 둘, 하나!'],
+   tips:['돌잡이 물건: 연필(공부), 실(건강·장수), 돈(부자), 마이크(인기), 판사봉(법조인), 청진기(의사)','은우가 잡기 전에 꼭 투표 마감','은우가 잡으면 화면에서 그 물건을 누르기 → 맞힌 사람 중 추첨','사진·영상 찍을 사람 정해 두기']},
   {t:'버튼 퀴즈', d:'선착순 정답 맞히기', go:'buzz',
    say:['이제 퀴즈 시간입니다! 휴대폰에 \'정답!\' 버튼 보이시죠?','제가 문제를 읽고 시작을 누르면 버튼이 켜져요. 가장 먼저 누른 분께 답할 기회를 드립니다.','시작 전에 미리 누르면 한 문제 쉬어야 하니 조심하세요!']},
   {t:'머리카락 퀴즈', d:'은우 머리 찾기 (6장)', go:'hair',
@@ -732,17 +895,11 @@ const PROGRAM = [
    say:['다음은 \'AI 시대, 진짜 은우를 찾아라!\' 사진 속 여러 은우 중 진짜 은우는 딱 한 명! 나머지는 AI가 만든 가짜예요.','10초 안에 휴대폰에서 진짜 은우 번호를 골라 주세요. 틀리거나 안 고르면 탈락입니다.','다섯 문제 끝까지 살아남은 분들께 선물을 드립니다! 먼저 연습문제 하나 해 볼게요.']},
   {t:'숫자 퀴즈', d:'은우 기저귀 몇 장? 얼마?', go:'num',
    say:['이번엔 숫자 퀴즈입니다! 은우가 태어나서 오늘까지 쓴 기저귀, 과연 몇 장일까요?','휴대폰에 숫자를 적어서 제출해 주세요. 마감 전까지는 고칠 수 있어요.','정답에 가장 가까운 분이 1등! 두 번째 문제는 그 기저귀 값입니다.']},
-  {t:'돌잡이', d:'무엇을 잡을까?',
-   say:['이제 오늘의 하이라이트, 돌잡이 시간입니다!','은우가 무엇을 잡을지 함께 지켜봐 주세요. 셋, 둘, 하나!'],
-   tips:['돌잡이 물건 예: 연필(공부), 실(건강·장수), 돈(부자), 마이크(인기), 판사봉(법조인), 청진기(의사)','사진·영상 찍을 사람 정해 두기']},
-  {t:'감사 인사 · 케이크', d:'축하 노래',
-   say:['은우의 첫 생일을 축하하며 다 함께 생일 축하 노래를 불러 주세요!'],
-   tips:['케이크와 초, 라이터 준비']},
   {t:'경품 추첨', d:'선물 나눔',
    say:['오늘 퀴즈 1등과 추첨 선물을 나눠 드리겠습니다.','이름이 불리면 앞으로 나와 주세요!'],
    tips:['퀴즈 1등 이름 확인','추첨 방법과 선물 준비']},
-  {t:'폐식 · 가족사진', d:'단체 사진',
-   say:['오늘 은우의 첫 돌잔치에 함께해 주셔서 감사합니다.','마지막으로 단체 사진 촬영이 있겠습니다. 앞으로 모여 주세요!'],
+  {t:'감사 인사 · 단체 사진', d:'마무리',
+   say:['오늘 은우의 첫 돌잔치에 함께해 주셔서 진심으로 감사합니다.','마지막으로 단체 사진 촬영이 있겠습니다. 앞으로 모여 주세요!'],
    tips:['사진 찍을 자리 정리','답례품 나눠 드리기']}
 ];
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -774,7 +931,7 @@ if(isHost){
   // 왼쪽 순서 메뉴
   let step = store.get('dq_step') ?? 0;
   // 퀴즈·게임(go가 있는 순서)은 메뉴에서 '퀴즈 · 게임' 한 칸으로 묶음. 누르면 펼쳐서 고르고, 진행 중이면 늘 펼쳐 둠
-  const isGame = p => !!p.go;
+  const isGame = p => !!p.go && p.go!=='dol';
   let gOpen = false;
   // 메뉴에 보이는 번호 (묶음은 한 칸으로 셈)
   const topNo = i => { let n = 0; for(let k=0; k<=i; k++) if(!isGame(PROGRAM[k]) || k===0 || !isGame(PROGRAM[k-1])) n++; return n; };
@@ -861,6 +1018,7 @@ if(isHost){
   function goStep(i, init){
     step = Math.max(0, Math.min(PROGRAM.length-1, i)); store.set('dq_step', step); gOpen = false; renderProg();
     const p = PROGRAM[step];
+    if(p.go!=='dol') closeDol(init);
     if(p.go==='hair'){ $('stepOv').hidden = true; closeAi(init); closeNum(init); if(!init || S.quiz) $('hQuiz').click(); return; }
     // 머리카락 퀴즈를 떠나면: 시작 전이거나 끝난 게임은 정리, 진행 중이면 그대로 두고 화면만 닫기
     if(!$('quizOv').hidden || S.quiz){
@@ -869,6 +1027,7 @@ if(isHost){
     }
     if(p.go==='ai'){ $('stepOv').hidden = true; closeNum(init); openAi(); return; }
     if(p.go==='num'){ $('stepOv').hidden = true; closeAi(init); openNum(); return; }
+    if(p.go==='dol'){ $('stepOv').hidden = true; closeAi(init); closeNum(init); openDol(); return; }
     closeAi(init); closeNum(init);
     document.body.style.overflow = p.go==='buzz' ? '' : 'hidden';
     if(p.go==='buzz'){ $('stepOv').hidden = true; window.scrollTo(0,0); }
@@ -894,6 +1053,14 @@ if(isHost){
   const F = store.get('dq_fouls') || {};
   const fouled = (r,id) => (F[r]||[]).some(o=>o.id===id);
   handlers[T.buzz] = d=>{
+    if(d.vote){   // 돌잡이 예측: 물건 고르기 (마감 전까지 바꿀 수 있음)
+      if(!S.dol || S.phase!=='open' || d.round!==S.round || !d.id) return;
+      const id = String(d.id).slice(0,20), k = String(d.vote);
+      if(!dolItem(k)) return;
+      const prev = (S.dv||{})[id];
+      S.dv = {...(S.dv||{}), [id]:{k, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t: prev && prev.k===k ? prev.t : Date.now()}};
+      broadcast(); return;
+    }
     if(d.guess!=null){   // 숫자 퀴즈: 숫자 내기 (마감 전까지 고칠 수 있음)
       if(!S.num || S.phase!=='open' || d.round!==S.round || !d.id) return;
       const id = String(d.id).slice(0,20), v = Math.round(+d.guess);
@@ -936,7 +1103,7 @@ if(isHost){
   // 사진 퀴즈 (한 장씩)
   $('hQuiz').onclick = ()=>{
     const hi = PROGRAM.findIndex(x=>x.go==='hair'); if(hi>=0 && step!==hi){ step=hi; store.set('dq_step',step); renderProg(); $('stepOv').hidden = true; }
-    $('quizOv').hidden = false; document.body.style.overflow='hidden';
+    $('dolOv').hidden = true; $('quizOv').hidden = false; document.body.style.overflow='hidden';
     if(!S.quiz){ S = {phase:'idle', round:S.round+1, order:[], quiz:1, qi:0, qrev:false, qfull:false, qout:[], qwin:null, qlog:[]}; broadcast(); } else render();
   };
   // 사진을 띄우면 5, 4, 3, 2, 1 카운트 → 0이 되면 마감
@@ -1041,7 +1208,7 @@ if(isHost){
   // ===== AI 시대, 진짜 은우를 찾아라 (사회자) =====
   function openAi(){
     const ai = PROGRAM.findIndex(x=>x.go==='ai'); if(ai>=0 && step!==ai){ step=ai; store.set('dq_step',step); renderProg(); }
-    $('stepOv').hidden = true; $('quizOv').hidden = true; $('numOv').hidden = true;
+    $('stepOv').hidden = true; $('quizOv').hidden = true; $('numOv').hidden = true; $('dolOv').hidden = true;
     $('aiOv').hidden = false; document.body.style.overflow='hidden';
     if(!S.ai){ clearInterval(aiTimer); S = {phase:'idle', round:S.round+1, order:[], ai:1, ar:0, apick:{}, aout:[], alog:[], alock:false, arev:false}; broadcast(); } else render();
   }
@@ -1152,7 +1319,7 @@ if(isHost){
   // ===== 숫자 퀴즈 (사회자) =====
   function openNum(){
     const ni = PROGRAM.findIndex(x=>x.go==='num'); if(ni>=0 && step!==ni){ step=ni; store.set('dq_step',step); renderProg(); }
-    $('stepOv').hidden = true; $('quizOv').hidden = true; $('aiOv').hidden = true;
+    $('stepOv').hidden = true; $('quizOv').hidden = true; $('aiOv').hidden = true; $('dolOv').hidden = true;
     $('numOv').hidden = false; document.body.style.overflow='hidden';
     if(!S.num){ S = {phase:'idle', round:S.round+1, order:[], num:1, nr:0, nv:{}, nlock:false, nrev:false, nlog:[]}; broadcast(); } else render();
   }
@@ -1245,9 +1412,99 @@ if(isHost){
     col('out', `안 낸 사람 ${notSent.length}명`, notSent, p=>mk(p.name, S.phase==='open' ? 'nop' : ''));
   }
 
+  // ===== 돌잡이 예측 투표 (사회자) =====
+  // 이 순서로 오면 바로 투표 시작 → 마감 → 은우가 잡은 물건 누르기 → 맞힌 사람 중 추첨
+  function openDol(){
+    const di = PROGRAM.findIndex(x=>x.go==='dol'); if(di>=0 && step!==di){ step=di; store.set('dq_step',step); renderProg(); }
+    $('stepOv').hidden = true; $('quizOv').hidden = true; $('aiOv').hidden = true; $('numOv').hidden = true;
+    $('dolOv').hidden = false; document.body.style.overflow='hidden';
+    if(!S.dol){ S = {phase:'open', round:S.round+1, order:[], dol:1, dv:{}, dlock:false, dans:null, ddraw:false, dwins:[]}; broadcast(); }
+    else if(S.ddraw){ S = {...S, ddraw:false}; broadcast(); }
+    else render();
+  }
+  // 떠날 때: 아무도 안 골랐거나 끝난 투표는 정리, 진행 중이면 화면만 닫기
+  function closeDol(init){
+    if($('dolOv').hidden && !S.dol) return;
+    $('dolOv').hidden = true;
+    if(S.dol && !init && (!Object.keys(S.dv||{}).length || S.dans)){ S = {phase:'idle', round:S.round+1, order:[]}; broadcast(); }
+  }
+  const dolRight = () => S.dans ? dolVoters(S, S.dans) : [];
+  const dolPool = () => dolRight().filter(o=>!isTester(o.name) && !(S.dwins||[]).some(w=>w.id===o.id));
+  let dolSpinT = 0, dolEndAsk = 0;
+  $('dNext').onclick = ()=>{
+    if(!S.dol || S.ddraw) return;
+    if(S.phase==='open'){ S = {...S, phase:'idle', dlock:true}; broadcast(); return; }
+    if(S.dlock && !S.dans){ S = {...S, phase:'open', dlock:false}; broadcast(); return; }   // 다시 열기
+    if(S.dans){
+      const pool = dolPool(); if(!pool.length) return;
+      const w = pool[Math.floor(Math.random()*pool.length)];
+      S = {...S, ddraw:true}; broadcast();
+      // 맞힌 사람 얼굴을 빠르게 돌리다가 멈춤
+      const M = $('dMsg'), t0 = Date.now(); let i = 0;
+      clearInterval(dolSpinT);
+      dolSpinT = setInterval(()=>{
+        const el = Date.now()-t0;
+        if(el > 3200){ clearInterval(dolSpinT); S = {...S, ddraw:false, dwins:[...(S.dwins||[]), {id:w.id, name:w.name, rel:w.rel}]}; broadcast(); return; }
+        if(el > 2200 && (i++ % 3)) return;
+        const o = pool[Math.floor(Math.random()*pool.length)];
+        M.hidden = false; M.className = 'dolov-msg spin'; M.textContent = '추첨 중… ';
+        M.append(voterChip(o));
+      }, 90);
+    }
+  };
+  $('dClose').onclick = ()=>{
+    if(S.dol && !S.dans && Object.keys(S.dv||{}).length && Date.now()-dolEndAsk > 3000){ dolEndAsk = Date.now(); $('dClose').textContent='한 번 더 누르면 끝'; setTimeout(()=>{ $('dClose').textContent='투표 끝내기'; }, 3000); return; }
+    clearInterval(dolSpinT);
+    $('dolOv').hidden = true; document.body.style.overflow='';
+    S = {phase:'idle', round:S.round+1, order:[]}; broadcast();
+    const p = PROGRAM[step]; if(p && p.go==='dol') showStepPage(p, step);
+  };
+  const dolSeen = new Set();
+  function renderDolHost(){
+    if(!S.dol) return;
+    const dv = S.dv||{}, n = Object.keys(dv).length;
+    const all = new Set([...people.keys(), ...Object.keys(dv)]);
+    const it = S.dans && dolItem(S.dans), right = dolRight(), wins = S.dwins||[];
+    $('dWho').textContent = S.phase==='open' ? `투표 중 · ${n} / ${all.size}명 골랐어요 · 은우가 잡기 전에 마감해 주세요`
+      : !S.dans ? `투표 마감 (${n}명) · 은우가 잡은 물건을 아래에서 눌러 주세요`
+      : `은우의 선택: ${it.e} ${it.t} (${it.m}) · 맞힌 사람 ${right.length}명`;
+    const B = $('dBoard'); B.textContent = '';
+    const canPick = S.dlock && !S.ddraw && !wins.length;
+    DOL.forEach(x=>{
+      const vs = dolVoters(S, x.k);
+      const c = document.createElement(canPick ? 'button' : 'div'); if(canPick) c.type = 'button';
+      c.className = 'ditem' + (S.dans ? (x.k===S.dans ? ' ans' : ' dim') : canPick ? ' pick' : '');
+      const h = document.createElement('div'); h.className = 'dh';
+      const e = document.createElement('span'); e.className = 'de'; e.textContent = x.e;
+      const t = document.createElement('span'); t.className = 'dt'; t.textContent = x.t;
+      const sm = document.createElement('small'); sm.textContent = x.m; t.append(sm);
+      const nn = document.createElement('span'); nn.className = 'dn'; nn.textContent = vs.length;
+      h.append(e, t, nn); c.append(h);
+      if(S.dans===x.k){ const bd = document.createElement('span'); bd.className = 'dbadge'; bd.textContent = '은우의 선택!'; c.append(bd); }
+      const w = document.createElement('div'); w.className = 'dvs';
+      vs.forEach(o=>{ const key = o.id+':'+x.k; w.append(voterChip(o, (wins.some(z=>z.id===o.id) ? 'win' : '') + (dolSeen.has(key) ? '' : ' pop'))); dolSeen.add(key); });
+      if(!vs.length){ const em = document.createElement('span'); em.className = 'dempty'; em.textContent = S.phase==='open' ? '아직 없어요' : ''; w.append(em); }
+      c.append(w);
+      if(canPick) c.onclick = ()=>{ S = {...S, phase:'idle', dlock:true, dans:x.k}; broadcast(); };
+      B.append(c);
+    });
+    const nb = $('dNext'), pool = dolPool();
+    if(S.phase==='open'){ nb.textContent = '투표 마감'; nb.disabled = false; nb.className = 'btn'; }
+    else if(!S.dans){ nb.textContent = '투표 다시 열기'; nb.disabled = false; nb.className = 'btn gray'; }
+    else if(S.ddraw){ nb.textContent = '추첨 중…'; nb.disabled = true; nb.className = 'btn green'; }
+    else { nb.textContent = !right.length ? '맞힌 사람이 없어요' : !pool.length ? '모두 뽑았어요' : wins.length ? '한 명 더 추첨' : '맞힌 사람 중 추첨'; nb.disabled = !pool.length; nb.className = 'btn green'; }
+    if(Date.now()-dolEndAsk > 3000) $('dClose').textContent = '투표 끝내기';
+    const M = $('dMsg');
+    if(S.ddraw) return;   // 추첨 화면은 위 타이머가 그림
+    M.className = 'dolov-msg'; M.textContent = '';
+    if(wins.length){ M.hidden = false; M.append('🎁 당첨! '); wins.forEach(o=>M.append(voterChip(o))); }
+    else if(S.dans){ M.hidden = false; M.textContent = right.length ? `맞힌 사람 ${right.length}명! 추첨 버튼을 눌러 선물 주인공을 뽑아요` : '아무도 못 맞혔어요! 은우가 다들 속였네요 😆'; }
+    else M.hidden = true;
+  }
+
   function render(){
     const first = S.order[0];
-    renderQuizHost(); renderAiHost(); renderNumHost();
+    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost();
     $('hPhase').textContent = S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = first ? first.name : '-';
@@ -1275,6 +1532,7 @@ if(isHost){
     if(S.quiz) renderQuizHost();
     if(S.ai) renderAiHost();
     if(S.num) renderNumHost();
+    if(S.dol) renderDolHost();
   }
   function span(t){ const s=document.createElement('span'); s.textContent=t; return s; }
   render(); renderPeople();
@@ -1466,6 +1724,53 @@ else {
     if(navigator.vibrate) navigator.vibrate(60);
     nIn.blur(); render();
   });
+  // 돌잡이 예측 (하객)
+  let dSent = null;
+  const dSeen = new Set();
+  function renderDol(){
+    const on = !!S.dol; $('gDol').hidden = !on;
+    if(!on){ dSent = null; return false; }
+    $('stage').hidden = true; $('gAi').hidden = true; $('gQuiz').hidden = true; $('gNum').hidden = true; $('aZoom').hidden = true; $('vBuzz').classList.remove('quizmode');
+    const open = S.phase==='open', dv = S.dv||{};
+    if(dSent && (dSent.round!==S.round || (dv[myId] && dv[myId].k===dSent.k))) dSent = null;
+    const mine = open && dSent ? dSent.k : dv[myId] ? dv[myId].k : null;
+    const G = $('gdGrid'); G.textContent = '';
+    const wins = S.dwins||[];
+    DOL.forEach(x=>{
+      let vs = dolVoters(S, x.k).filter(o=>o.id!==myId);
+      if(mine===x.k) vs = [{id:myId, name:me.name, rel:me.rel, t:0}, ...vs];
+      const c = document.createElement('button'); c.type = 'button'; c.disabled = !open;
+      c.className = 'ditem' + (S.dans ? (x.k===S.dans ? ' ans' : ' dim') : '') + (mine===x.k ? ' mine' : '');
+      const h = document.createElement('div'); h.className = 'dh';
+      const e = document.createElement('span'); e.className = 'de'; e.textContent = x.e;
+      const t = document.createElement('span'); t.className = 'dt'; t.textContent = x.t;
+      const sm = document.createElement('small'); sm.textContent = x.m; t.append(sm);
+      const nn = document.createElement('span'); nn.className = 'dn'; nn.textContent = vs.length;
+      h.append(e, t, nn); c.append(h);
+      if(S.dans===x.k){ const bd = document.createElement('span'); bd.className = 'dbadge'; bd.textContent = '은우의 선택!'; c.append(bd); }
+      const w = document.createElement('div'); w.className = 'dvs';
+      vs.forEach(o=>{ const key = o.id+':'+x.k; w.append(voterChip(o, (o.id===myId ? 'self' : '') + (wins.some(z=>z.id===o.id) ? ' win' : '') + (dSeen.has(key) ? '' : ' pop'))); dSeen.add(key); });
+      c.append(w);
+      c.onclick = ()=>{
+        if(S.phase!=='open' || mine===x.k) return;
+        dSent = {round:S.round, k:x.k};
+        pub(T.buzz, {id:myId, round:S.round, vote:x.k, ...me});
+        if(navigator.vibrate) navigator.vibrate(40);
+        render();
+      };
+      G.append(c);
+    });
+    const set = (a, b)=>{ $('gdStatus').textContent = a; $('gdSub').textContent = b||''; };
+    const mi = mine && dolItem(mine), it = S.dans && dolItem(S.dans);
+    if(open) return (mi ? set(`${mi.e} ${mi.t} 골랐어요!`, '마감 전까지 바꿀 수 있어요 · 누가 어디 골랐는지 다 보여요') : set('은우가 무엇을 잡을까요?', '하나를 눌러 주세요! 다른 사람 선택도 바로 보여요')), true;
+    if(!S.dans) return set('마감! 은우의 선택을 지켜봐요 👀', mi ? `내 예측: ${mi.e} ${mi.t}` : '이번엔 못 골랐어요'), true;
+    const right = mine===S.dans;
+    if(S.ddraw) return set('추첨 중… 두근두근 🥁', right ? '맞힌 사람 중에서 뽑고 있어요' : `은우의 선택은 ${it.e} ${it.t}!`), true;
+    if(wins.some(o=>o.id===myId)) return set('당첨! 🎁 사회자에게 손을 들어 주세요', `은우의 선택은 ${it.e} ${it.t}!`), true;
+    if(wins.length) return set(`당첨: ${wins.map(o=>o.name+'님').join(', ')} 🎁`, `은우의 선택은 ${it.e} ${it.t}!` + (right ? ' 맞혔어요!' : '')), true;
+    if(right) return set(`맞혔어요! 🎉 은우의 선택은 ${it.t}`, '맞힌 사람 중에서 선물을 추첨해요'), true;
+    return set(`은우의 선택은 ${it.e} ${it.t}!`, mi ? `내 예측은 ${mi.t}였어요. 아쉬워요!` : ''), true;
+  }
   function renderNum(){
     const on = !!S.num; $('gNum').hidden = !on;
     if(!on) return false;
@@ -1494,6 +1799,7 @@ else {
     set('다음 문제를 기다려요', ''); return true;
   }
   function render(){
+    if(renderDol()) return;
     if(renderNum()) return;
     if(renderAi()) return;
     if(renderQuiz()) return renderQuizButton();
