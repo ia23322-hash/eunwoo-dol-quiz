@@ -911,14 +911,26 @@ if(!myId){myId = Math.random().toString(36).slice(2,10); store.set('dq_id', myId
 let client = null, brokerIdx = 0, handlers = {};
 function connect(){
   const url = BROKERS[brokerIdx % BROKERS.length];
-  client = mqtt.connect(url,{clientId:(isHost?'h_':'g_')+myId+'_'+Date.now().toString(36),reconnectPeriod:2000,connectTimeout:8000,clean:true});
+  const c = client = mqtt.connect(url,{clientId:(isHost?'h_':'g_')+myId+'_'+Date.now().toString(36),reconnectPeriod:2000,connectTimeout:8000,keepalive:20,clean:true});
   let ok = false;
-  const fail = setTimeout(()=>{ if(!ok){ client.end(true); brokerIdx++; connect(); } }, 10000);
-  client.on('connect',()=>{ ok=true; clearTimeout(fail); setConn(true); onConnect(); });
-  client.on('close',()=>setConn(false));
-  client.on('offline',()=>setConn(false));
-  client.on('message',(topic,buf)=>{ let d; try{d=JSON.parse(buf.toString())}catch(e){return} handlers[topic]?.(d); });
+  const fail = setTimeout(()=>{ if(!ok && c===client){ c.end(true); brokerIdx++; connect(); } }, 10000);
+  // 예전 연결(다시 연결하면서 버린 것)에서 오는 신호는 무시
+  c.on('connect',()=>{ if(c!==client) return; ok=true; clearTimeout(fail); setConn(true); onConnect(); });
+  c.on('close',()=>{ if(c===client) setConn(false); });
+  c.on('offline',()=>{ if(c===client) setConn(false); });
+  c.on('message',(topic,buf)=>{ if(c!==client) return; let d; try{d=JSON.parse(buf.toString())}catch(e){return} handlers[topic]?.(d); });
 }
+// 사진 찍으러 카메라 앱에 갔다 오거나 화면이 꺼졌다 켜지면: 바로 새로 연결해서 최신 화면을 받음
+// (폰은 뒤로 간 앱의 연결을 조용히 끊어서, 그대로 두면 한동안 예전 화면이 남을 수 있음)
+function reconnectNow(){ const old = client; client = null; try{ old && old.end(true); }catch(e){} setConn(false); connect(); }
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  const away = hiddenAt ? Date.now()-hiddenAt : 0; hiddenAt = 0;
+  if(away > 3000 || !client?.connected) reconnectNow();
+});
+addEventListener('pageshow', e=>{ if(e.persisted) reconnectNow(); });
+addEventListener('online', ()=>{ if(!client?.connected) reconnectNow(); });
 function setConn(on){ $('conn').className='conn'+(on?' on':''); $('conn').lastChild.textContent=on?'연결됨':'연결 중…'; }
 function pub(topic,data,retain=false){ if(client?.connected) client.publish(topic,JSON.stringify(data),{qos:1,retain}); }
 
@@ -1058,6 +1070,7 @@ if(isHost){
       const id = String(d.id).slice(0,20), k = String(d.vote);
       if(!dolItem(k)) return;
       const prev = (S.dv||{})[id];
+      if(prev && prev.k===k) return;
       S.dv = {...(S.dv||{}), [id]:{k, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t: prev && prev.k===k ? prev.t : Date.now()}};
       broadcast(); return;
     }
@@ -1065,6 +1078,7 @@ if(isHost){
       if(!S.num || S.phase!=='open' || d.round!==S.round || !d.id) return;
       const id = String(d.id).slice(0,20), v = Math.round(+d.guess);
       if(!(v>=0 && v<1e10)) return;
+      const prev = (S.nv||{})[id]; if(prev && prev.v===v) return;   // 같은 답을 다시 보낸 것(다시 연결 후)
       S.nv = {...(S.nv||{}), [id]:{v, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t:Date.now()}};
       broadcast(); return;
     }
@@ -1072,6 +1086,7 @@ if(isHost){
       if(!S.ai || S.phase!=='open' || d.round!==S.round || !d.id) return;
       const id = String(d.id).slice(0,20), n = +d.pick;
       if((S.aout||[]).includes(id) || !(n>=1 && n<=(AI.q[S.ar-1]?.n||5))) return;
+      if((S.apick||{})[id]?.n===n) return;   // 같은 번호를 다시 보낸 것
       S.apick = {...(S.apick||{}), [id]:{n, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12)}};
       broadcast(); return;
     }
@@ -1586,11 +1601,30 @@ else {
   };
 
   function hello(){ if(me) pub(T.hello,{id:myId,...me}); }
+  // 내가 낸 답(AI 번호, 숫자, 돌잡이)을 기억해 두고, 사회자 화면에 안 들어갔으면 다시 보냄
+  // 같은 문제(round)가 열려 있을 때만 → 늦게 도착해도 다른 문제에 섞이지 않음
+  let lastAns = null, ansAt = 0;
+  function sendAns(msg){ lastAns = msg; ansAt = Date.now(); pub(T.buzz, msg); }
+  function ansIn(){
+    const a = lastAns; if(!a) return true;
+    if(a.round!==S.round || S.phase!=='open') return true;
+    if(a.vote) return (S.dv||{})[myId]?.k===a.vote;
+    if(a.guess!=null) return (S.nv||{})[myId]?.v===Math.round(+a.guess);
+    if(a.pick) return (S.aout||[]).includes(myId) || (S.apick||{})[myId]?.n===+a.pick;
+    return true;
+  }
+  function resendAns(force){
+    if(!lastAns || !client?.connected || !gotState) return;
+    if(ansIn()){ if(lastAns.round!==S.round) lastAns = null; return; }
+    if(!force && Date.now()-ansAt < 2500) return;
+    ansAt = Date.now(); pub(T.buzz, lastAns);
+  }
+  setInterval(()=>resendAns(false), 3000);
   function enter(){ show('buzz'); $('meName').textContent=me.name; $('meRel').textContent='은우의 '+me.rel; hello(); render(); }
 
   handlers[T.state] = d=>{ if(typeof d.round!=='number') return; const changed = d.round!==S.round; const hadFirst = !!S.order?.length && !changed; if(d.qrev && !(S.qrev && S.qi===d.qi)) revAt = Date.now(); S=d; gotState=true; winnerSeenAt = S.order?.length ? (hadFirst ? winnerSeenAt : Date.now()) : 0; if(changed && navigator.vibrate && d.phase==='open') navigator.vibrate(80); render(); };
   handlers[T.ask] = ()=>hello();
-  onConnect = ()=>{ client.subscribe([T.state,T.ask]); hello(); };
+  onConnect = ()=>{ client.subscribe([T.state,T.ask]); hello(); setTimeout(()=>resendAns(true), 1200); };
   setInterval(hello, 45000);
 
   $('buzz').onclick = ()=>{
@@ -1624,7 +1658,7 @@ else {
     const b = e.target.closest('button'); if(!b || b.disabled || !me) return;
     if(!S.ai || S.phase!=='open' || (!isTester(me.name) && (S.aout||[]).includes(myId))) return;
     const n = +b.dataset.n; aPick = {round:S.round, n}; store.set('dq_apick', aPick);
-    pub(T.buzz, {id:myId, round:S.round, pick:n, ...me});
+    sendAns({id:myId, round:S.round, pick:n, ...me});
     if(navigator.vibrate) navigator.vibrate(60);
     render();
   });
@@ -1720,7 +1754,7 @@ else {
     e.preventDefault(); if(!me || !S.num || S.phase!=='open') return;
     const d = nIn.value.replace(/\D/g,''); if(!d){ nIn.focus(); return; }
     nSent = {round:S.round, v:+d};
-    pub(T.buzz, {id:myId, round:S.round, guess:+d, ...me});
+    sendAns({id:myId, round:S.round, guess:+d, ...me});
     if(navigator.vibrate) navigator.vibrate(60);
     nIn.blur(); render();
   });
@@ -1754,7 +1788,7 @@ else {
       c.onclick = ()=>{
         if(S.phase!=='open' || mine===x.k) return;
         dSent = {round:S.round, k:x.k};
-        pub(T.buzz, {id:myId, round:S.round, vote:x.k, ...me});
+        sendAns({id:myId, round:S.round, vote:x.k, ...me});
         if(navigator.vibrate) navigator.vibrate(40);
         render();
       };
