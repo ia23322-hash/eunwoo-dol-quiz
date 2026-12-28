@@ -1076,12 +1076,12 @@ const isHost = location.hash === '#' + HOST_KEY;
 // 돌잔치 순서 (사회자 화면 왼쪽 메뉴). 순서를 바꾸려면 이 목록만 고치면 돼요.
 // go: 'buzz' = 버튼 퀴즈 화면, 'hair' = 머리카락 사진 퀴즈 열기
 const PROGRAM = [
-  {k:'open', min:30, t:'하객 입장 · 식사', d:'식사하며 시작 기다리기',
-   say:['오늘 은우의 첫 생일에 와 주셔서 진심으로 감사합니다.','편하게 식사하시면서 기다려 주세요. 곧 돌잔치를 시작하겠습니다!'],
-   tips:['자리 안내 · 식사 챙기기','휴대폰 입장(링크)은 돌잡이 준비 때 해요']},
+  {k:'open', wait:true, old:['하객 입장 · 식사'], t:'하객 입장 · 대기', d:'시작 전 대기 화면',
+   say:['오늘 은우의 첫 생일에 와 주셔서 진심으로 감사합니다.','잠시 후 은우의 첫 돌잔치를 시작하겠습니다. 편하게 자리에 앉아 조금만 기다려 주세요!'],
+   tips:['하객 자리 안내','식사는 행사가 모두 끝난 뒤에 해요','휴대폰 입장(링크)은 돌잡이 준비 때 해요']},
   {k:'start', min:2, t:'개식 선언', d:'사회자 인사',
-   say:['지금부터 사랑하는 은우의 첫 돌잔치를 시작하겠습니다.','오늘 사회를 맡은 OOO입니다. 큰 박수 부탁드립니다!'],
-   tips:['마이크 소리 확인','식사 중인 분들 자리 정리 기다리기']},
+   say:['지금부터 사랑하는 은우의 첫 돌잔치를 시작하겠습니다.','오늘 사회를 맡은 OOO입니다. 행사는 한 시간 정도 진행되고, 끝난 뒤에 맛있는 식사가 준비되어 있습니다.','그럼 큰 박수로 시작해 볼까요?'],
+   tips:['마이크 소리 확인','하객분들 자리에 앉으셨는지 확인']},
   {k:'enter', min:3, t:'은우 입장', d:'박수로 맞이하기',
    say:['오늘의 주인공, 은우가 입장합니다!','큰 박수와 환호로 맞이해 주세요!'],
    tips:['입장 음악 준비','은우 한복·돌복 확인']},
@@ -1113,9 +1113,9 @@ const PROGRAM = [
    say:['다음은 \'AI 시대, 진짜 은우를 찾아라!\' 사진 속 여러 은우 중 진짜 은우는 딱 한 명! 나머지는 AI가 만든 가짜예요.','10초 안에 휴대폰에서 진짜 은우 번호를 골라 주세요. 틀리거나 안 고르면 탈락입니다.',`${AI_N}문제 끝까지 살아남은 분들께 선물을 드립니다! 먼저 연습문제 하나 해 볼게요.`]},
   {k:'num', min:5, t:'숫자 퀴즈', d:'은우 기저귀 몇 장? 얼마?', go:'num',
    say:['이번엔 숫자 퀴즈입니다! 은우가 태어나서 오늘까지 쓴 기저귀, 과연 몇 장일까요?','휴대폰에 숫자를 적어서 제출해 주세요. 마감 전까지는 고칠 수 있어요.','정답에 가장 가까운 분이 1등! 두 번째 문제는 그 기저귀 값입니다.']},
-  {k:'end', min:10, old:['폐식 · 가족사진'], t:'감사 인사 · 단체 사진', d:'마무리',
-   say:['오늘 은우의 첫 돌잔치에 함께해 주셔서 진심으로 감사합니다.','마지막으로 단체 사진 촬영이 있겠습니다. 앞으로 모여 주세요!'],
-   tips:['사진 찍을 자리 정리','답례품 나눠 드리기']}
+  {k:'end', min:10, old:['폐식 · 가족사진'], t:'감사 인사 · 단체 사진', d:'마무리 → 식사 안내',
+   say:['오늘 은우의 첫 돌잔치에 함께해 주셔서 진심으로 감사합니다.','마지막으로 다 함께 단체 사진을 찍겠습니다. 앞으로 모여 주세요!','사진 찍고 나서는 준비된 식사 맛있게 드시고, 편하게 즐기다 가세요. 오늘 정말 감사합니다!'],
+   tips:['사진 찍을 자리 정리','식사 장소와 시작 안내','답례품은 나가실 때 나눠 드리기']}
 ];
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -1161,7 +1161,7 @@ if(isHost){
   const isGame = p => !!p.go && p.go!=='dol' && p.go!=='gift';
   let gOpen = false;
   // 메뉴에 보이는 번호 (묶음은 한 칸으로 셈)
-  const topNo = i => { let n = 0; for(let k=0; k<=i; k++) if(!isGame(PROGRAM[k]) || k===0 || !isGame(PROGRAM[k-1])) n++; return n; };
+  const topNo = i => { let n = 0; for(let k=0; k<=i; k++) if(!PROGRAM[k].wait && (!isGame(PROGRAM[k]) || k===0 || !isGame(PROGRAM[k-1]))) n++; return n; };
   const topTotal = () => topNo(PROGRAM.length-1);
   function progItem(p, i, num){
     const li = document.createElement('li'); li.className = i<step ? 'done' : i===step ? 'now' : '';
@@ -1172,12 +1172,12 @@ if(isHost){
     b.append(n, tx); b.onclick = ()=>goStep(i); li.append(b); return li;
   }
   function renderProg(){
-    const tot = PROGRAM.filter(p=>p.k!=='open').reduce((a,p)=>a+(p.min||0),0);
-    $('progSub').textContent = `누르면 그 화면으로 넘어가요 · 식사 뒤 약 ${tot}분`;
+    const tot = PROGRAM.filter(p=>!p.wait).reduce((a,p)=>a+(p.min||0),0);
+    $('progSub').textContent = `누르면 그 화면으로 넘어가요 · 행사 약 ${tot}분, 끝나고 식사`;
     const ol = $('progList'); ol.textContent = '';
     for(let i=0; i<PROGRAM.length; i++){
       const p = PROGRAM[i];
-      if(!isGame(p)){ ol.append(progItem(p, i, topNo(i))); continue; }
+      if(!isGame(p)){ ol.append(progItem(p, i, p.wait ? '⏳' : topNo(i))); continue; }
       let j = i; while(j < PROGRAM.length && isGame(PROGRAM[j])) j++;
       const here = step>=i && step<j, open = here || gOpen;
       const li = document.createElement('li'); li.className = 'grp' + (step>=j ? ' gdone' : here ? ' ghere' : '') + (open ? ' open' : '');
@@ -1378,7 +1378,7 @@ if(isHost){
   $('sLinkTxt').textContent = GUEST_MSG;
   $('sLinkCp').addEventListener('click', async ()=>{ let ok=false; try{ await navigator.clipboard.writeText(GUEST_MSG); ok=true; }catch(e){} if(!ok){ const t=document.createElement('textarea'); t.value=GUEST_MSG; document.body.append(t); t.select(); try{ ok=document.execCommand('copy'); }catch(e){} t.remove(); } $('sLinkCp').textContent = ok ? '복사했어요 ✓ 단톡방에 붙여 넣으세요' : '복사 안 됨 · 다시 눌러 주세요'; setTimeout(()=>{ $('sLinkCp').textContent='안내 문구 + 링크 복사'; }, 3000); });
   function showStepPage(p, i){
-    $('sNum').textContent = topNo(i) + ' / ' + topTotal();
+    $('sNum').textContent = p.wait ? '시작 전 대기' : topNo(i) + ' / ' + topTotal();
     showQrN();
     $('sTitle').textContent = p.t; $('sDesc').textContent = [p.d, p.min ? `예상 약 ${p.min}분` : ''].filter(Boolean).join(' · '); $('sQr').hidden = !p.qr; $('sLink').hidden = !p.link;
     const tp = $('sTips'); tp.textContent = ''; tp.hidden = !(p.tips||[]).length;
