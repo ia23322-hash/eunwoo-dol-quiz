@@ -462,6 +462,46 @@ body.host #dolOv .dvt b{color:#dcdcdf}
 body.host #dolOv .dvt small,body.host #giftOv .dvt small{color:#8e8e93}
 body.host #dolOv .dempty{color:var(--dt2)}
 body.host .dolov-msg{background:rgba(47,174,122,.16);color:#6fe0ac}
+.prog .pnext .vchb{width:100%;margin:0 0 8px;font-size:16px;padding:9px}
+.vov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+.vov[hidden]{display:none}
+.vov .vin{background:var(--d1,#fff);color:var(--ink);border:1px solid var(--dl,#ecdcc4);border-radius:20px;width:min(1200px,100%);max-height:100%;overflow:auto;padding:20px 24px}
+.vov .vhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vov h2{margin:0;font:400 30px/1.2 Jua,system-ui,sans-serif}
+.vov h3{margin:0 0 6px;font:400 22px/1.2 Jua,system-ui,sans-serif}
+.vov h3 small{font-size:15px;color:var(--dt,#8a7864)}
+.vov .btn{width:auto;margin:0;padding:10px 18px;font-size:17px}
+.vsum{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.vsum div{flex:1;min-width:150px;background:var(--d2,#fbf3e6);border-radius:14px;padding:10px 14px}
+.vsum b{display:block;font:400 30px/1.1 Jua,system-ui,sans-serif}
+.vsum span{font-size:14px;color:var(--dt,#8a7864)}
+.vsum .low b{color:#ff8f7d}
+.vcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.vnote{margin:0 0 8px;font-size:14px;color:var(--dt,#8a7864)}
+.vwin{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.vwin button{border:1px solid var(--dl,#ecdcc4);background:var(--d2,#fff);color:var(--ink);border-radius:12px;padding:6px 10px;font:inherit;font-size:15px;line-height:1.25;cursor:pointer;text-align:left}
+.vwin button small{display:block;font-size:12px;color:var(--dt,#8a7864)}
+.vwin button.got{opacity:.5}
+.vwin button.on{border-color:var(--main);background:rgba(255,122,69,.18)}
+.vwin .vem{font-size:14px;color:var(--dt2,#9a8a76)}
+.vrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.vrow select,.vrow input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--dl,#ecdcc4);background:var(--d2,#fff);color:var(--ink);font:inherit;font-size:16px}
+.vrow label{display:flex;align-items:center;gap:6px;font-size:15px}
+.vrow label input{width:70px;flex:none}
+.vpick{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--d2,#fbf3e6);font:400 20px/1.3 Jua,system-ui,sans-serif}
+.vgive{display:flex;gap:10px;margin-top:10px}
+.vgive .btn{flex:1;font-size:22px;padding:14px}
+.vlog{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+.vlog li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--dl,#ecdcc4);font-size:16px}
+.vlog li .t{color:var(--dt2,#9a8a76);font-size:13px;flex:none}
+.vlog li .w{flex:1;min-width:0}
+.vlog li .w small{color:var(--dt,#8a7864);margin-left:6px}
+.vlog li .a{font:400 18px/1 Jua,system-ui,sans-serif;color:#ffb38a;flex:none}
+.vlog li button{border:0;background:var(--d3,#eee);color:var(--dt,#666);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+.vlog .vem{color:var(--dt2,#9a8a76);font-size:14px;border:0}
+.vset{margin-top:16px;font-size:15px;color:var(--dt,#8a7864)}
+.vset summary{cursor:pointer}
+@media (max-width:900px){ .vcols{grid-template-columns:1fr} }
 .dsteps{list-style:none;display:flex;gap:8px;margin:12px 0 0;padding:0;counter-reset:ds}
 .dsteps li{flex:1;counter-increment:ds;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:8px 12px;border-radius:12px;background:#fbf3e6;color:#9a8a76;font:400 18px/1.2 Jua,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsteps li::before{content:counter(ds);flex:none;width:26px;height:26px;border-radius:13px;background:#ecdcc4;color:#fff;text-align:center;line-height:26px;font-size:16px}
@@ -642,7 +682,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
   <h4>은우 돌잔치 순서</h4>
   <p id="progSub">누르면 그 화면으로 넘어가요</p>
   <ol id="progList"></ol>
-  <div class="pnext"><button class="btn green" id="progNext">다음 순서 ▶</button></div>
+  <div class="pnext"><button class="btn gray vchb" id="vchBtn" type="button">🎁 상품권</button><button class="btn green" id="progNext">다음 순서 ▶</button></div>
 </nav>
 
 <!-- 사회자: 맨 위 멘트 칸 (순서마다 따로 저장) -->
@@ -650,7 +690,11 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
   <div class="sbl"><b id="sbTitle">사회자 멘트</b><span class="sbrd" id="sbRead"></span><span id="sbMsg"></span><button type="button" class="sbc" id="sbCloud">☁ 다른 컴퓨터와 같이 쓰기</button></div>
   <div class="sbcl" id="sbCl" hidden>
     <b>모든 컴퓨터에 대본 저장</b>
-    <p id="sbClOn" hidden>이 컴퓨터는 연결돼 있어요. 고친 대본은 GitHub 계정의 비공개 메모에 자동으로 저장되고, 연결한 다른 컴퓨터에도 바로 나와요.</p>
+    <div id="sbClOn" hidden>
+    <p>이 컴퓨터는 연결돼 있어요. 고친 대본은 GitHub 계정의 비공개 메모에 자동으로 저장되고, 연결한 다른 컴퓨터에도 바로 나와요.</p>
+    <p><b style="display:inline;font-size:inherit">다른 컴퓨터는 아래 링크로 열기만 하면</b> 바로 연결돼요. 카카오톡 나에게 보내기 등으로 옮겨서 여세요. 이 링크는 대본 열쇠라 하객에게는 보내지 마세요.</p>
+    <div class="r"><button type="button" id="sbLink">사회자 연결 링크 복사</button></div>
+    </div>
     <div id="sbClSet">
     <p>컴퓨터마다 한 번만 하면 돼요.</p>
     <p>1. <a id="sbTokLink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=%EB%8F%8C%EC%9E%94%EC%B9%98%20%EB%8C%80%EB%B3%B8" target="_blank" rel="noopener">여기를 눌러 GitHub 열기</a> (ia23322-hash 계정)<br>2. Expiration을 <b style="display:inline;font-size:inherit">90 days</b>로 고르고 맨 아래 <b style="display:inline;font-size:inherit">Generate token</b><br>3. 나온 ghp_로 시작하는 글자를 복사해서 아래에 붙여 넣기</p>
@@ -766,6 +810,30 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
 </div>
 
 <!-- 돌잡이 예측 투표 (사회자) -->
+<div class="vov" id="vchOv" hidden><div class="vin">
+  <div class="vhd"><h2>🎁 상품권 나눠 주기</h2><button type="button" class="btn gray" id="vchX">닫기</button></div>
+  <div class="vsum" id="vchSum"></div>
+  <div class="vcols">
+    <div class="vcol">
+      <h3>받을 사람 고르기</h3>
+      <p class="vnote">게임에서 맞힌 사람이 자동으로 모여요. 이름을 누르고 아래에서 상품권을 고르세요. 돌잡이 당첨자는 🤫 비밀 선물로 기록하면 종이 상품권 장수에서 빠지지 않아요.</p>
+      <div class="vwin" id="vchWin"></div>
+      <div class="vrow"><select id="vchSel"><option value="">입장한 사람 중에서 고르기</option></select></div>
+      <div class="vrow"><input id="vchName" placeholder="직접 쓰기 (예: 김민수 · 버튼 퀴즈)" autocomplete="off"></div>
+      <div class="vpick" id="vchPick">받을 사람을 골라 주세요</div>
+      <div class="vgive" id="vchGive"></div>
+    </div>
+    <div class="vcol">
+      <h3>준 기록 <small id="vchCnt"></small></h3>
+      <ol class="vlog" id="vchLog"></ol>
+      <details class="vset"><summary>준비한 장수 고치기 · 기록 지우기</summary>
+        <div class="vrow" id="vchStock"></div>
+        <div class="vrow"><button type="button" class="btn gray" id="vchClr">기록 모두 지우기 (리허설 뒤)</button></div>
+      </details>
+    </div>
+  </div>
+</div></div>
+
 <div class="qov" id="dolOv" hidden>
   <div class="dtop">
     <div><h2>돌잡이 예측 · 은우는 무엇을 잡을까?</h2>
@@ -987,6 +1055,10 @@ function setCd(box, n){
 const T = {state:`${ROOM}/state`, buzz:`${ROOM}/buzz`, hello:`${ROOM}/hello`, ask:`${ROOM}/ask`};
 
 const $ = id => document.getElementById(id);
+// 사회자 연결 링크(#host&s=키)로 열면 키를 이 컴퓨터에 넣고 주소에서는 바로 지움
+{ const m = location.hash.match(/^#([^&]+)&s=([A-Za-z0-9_]{20,})$/);
+  if(m){ try{ localStorage.setItem('dq_ghtok', JSON.stringify(m[2])); localStorage.setItem('dq_ghgid', '""'); }catch(e){}
+    history.replaceState(null, '', location.pathname + location.search + '#' + m[1]); } }
 const isHost = location.hash === '#' + HOST_KEY;
 // 돌잔치 순서 (사회자 화면 왼쪽 메뉴). 순서를 바꾸려면 이 목록만 고치면 돼요.
 // go: 'buzz' = 버튼 퀴즈 화면, 'hair' = 머리카락 사진 퀴즈 열기
@@ -1249,6 +1321,14 @@ if(isHost){
   function clPanel(){ $('sbClOn').hidden = !gh.tok; $('sbClSet').hidden = !!gh.tok; $('sbPwOff').hidden = !gh.tok; }
   $('sbCloud').addEventListener('click', ()=>{ $('sbCl').hidden = !$('sbCl').hidden; clPanel(); $('sbPwErr').textContent = ''; if(!$('sbCl').hidden && !gh.tok) $('sbPw').focus(); });
   $('sbPwX').addEventListener('click', ()=>{ $('sbCl').hidden = true; });
+  $('sbLink').addEventListener('click', async ()=>{
+    const url = location.origin + location.pathname + '#' + HOST_KEY + '&s=' + gh.tok;
+    let ok = false;
+    try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
+    if(!ok){ const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); try{ ok = document.execCommand('copy'); }catch(e){} t.remove(); }
+    $('sbLink').textContent = ok ? '복사했어요 ✓' : '복사 안 됨 · 다시 눌러 주세요';
+    setTimeout(()=>{ $('sbLink').textContent = '사회자 연결 링크 복사'; }, 2500);
+  });
   $('sbPwGo').addEventListener('click', ()=>{
     const t = $('sbPw').value.trim();
     if(t.length < 20){ $('sbPwErr').textContent = 'GitHub에서 복사한 키를 붙여 넣어 주세요'; return; }
@@ -1332,6 +1412,100 @@ if(isHost){
     if(S.dol && (S.dwins||[]).length) set('dol', S.dwins);
   }
   const broadcast = ()=>{ recordWins(); save(); pub(T.state, S, true); render(); };
+
+  // ----- 상품권 나눠 주기: 누구에게 무엇을 줬는지 이 컴퓨터에 기록, 남은 장수·금액 계산 -----
+  const VCH = store.get('dq_vch') || {};
+  VCH.stock = VCH.stock || {2:22, 5:2};   // 만원 단위: 장수
+  VCH.log = VCH.log || [];
+  const vSave = () => store.set('dq_vch', VCH);
+  const won = n => n >= 1 ? (n % 1 ? n.toFixed(1) : n) + '만원' : n*10000 + '원';
+  let vPick = null, vClrAsk = 0;
+  function vUsed(v){ return VCH.log.filter(x=>x.v===v).length; }
+  function vCands(){
+    const out = [], seen = new Set();
+    const add = (o, why) => { if(!o || !o.name || isTester(o.name)) return; const key = (o.id||o.name) + '|' + why; if(seen.has(key)) return; seen.add(key); out.push({id:o.id||'', name:o.name, rel:o.rel||'', why}); };
+    Object.keys(WLABEL).forEach(k=>(WINS[k]||[]).forEach(o=>add(o, WLABEL[k])));
+    if(S.order && S.order[0] && !S.dol && !S.ai && !S.num) add(S.order[0], '버튼 퀴즈 1등');
+    return out;
+  }
+  function vGot(c){ return VCH.log.some(x=>x.name===c.name && (c.id ? x.id===c.id : true) && x.why===c.why); }
+  function renderVch(){
+    const vals = Object.keys(VCH.stock).map(Number).sort((a,b)=>a-b);
+    let tot = 0, left = 0;
+    const Sm = $('vchSum'); Sm.textContent = '';
+    vals.forEach(v=>{ const n = VCH.stock[v], u = vUsed(v), l = Math.max(0, n-u); tot += n*v; left += l*v;
+      const d = document.createElement('div'); if(l <= 2) d.className = 'low';
+      const b = document.createElement('b'); b.textContent = `${l}장 남음`;
+      const sp = document.createElement('span'); sp.textContent = `${won(v)}권 · ${n}장 중 ${u}장 줬어요`;
+      d.append(b, sp); Sm.append(d); });
+    const mob = VCH.log.filter(x=>x.v==='m');
+    { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = `🤫 ${mob.length}명`;
+      const sp = document.createElement('span'); sp.textContent = '비밀 선물 · 나중에 보낼 사람'; d.append(b, sp); Sm.append(d); }
+    const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = won(left) + ' 남음';
+    const sp = document.createElement('span'); sp.textContent = `모두 ${won(tot)} 중 ${won(tot-left)} 줬어요`; d.append(b, sp); Sm.append(d);
+    $('vchBtn').textContent = `🎁 상품권 · ${vals.reduce((a,v)=>a+Math.max(0,VCH.stock[v]-vUsed(v)),0)}장 남음`;
+    if($('vchOv').hidden) return;
+    // 받을 사람 후보
+    const W = $('vchWin'); W.textContent = '';
+    const cs = vCands();
+    cs.forEach(c=>{ const bt = document.createElement('button'); bt.type = 'button';
+      const got = vGot(c); bt.className = (got ? 'got' : '') + (vPick && vPick.name===c.name && vPick.why===c.why ? ' on' : '');
+      bt.append((got ? '✓ ' : '') + c.name + (c.rel ? ` (${c.rel})` : ''));
+      const sm = document.createElement('small'); sm.textContent = c.why; bt.append(sm);
+      bt.onclick = ()=>{ vPick = c; $('vchName').value = ''; $('vchSel').value = ''; renderVch(); };
+      W.append(bt); });
+    if(!cs.length){ const em = document.createElement('span'); em.className = 'vem'; em.textContent = '아직 게임 당첨자가 없어요'; W.append(em); }
+    // 입장한 사람 목록 (고르고 있을 때는 그대로 둠)
+    const sel = $('vchSel');
+    if(document.activeElement !== sel){
+      const cur = sel.value; sel.length = 1;
+      [...people.values()].filter(p=>!isTester(p.name)).sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach(p=>{ const o = document.createElement('option'); o.value = p.id; o.textContent = p.name + (p.rel ? ` (${p.rel})` : ''); sel.append(o); });
+      sel.value = cur;
+    }
+    $('vchPick').textContent = vPick ? `받을 사람: ${vPick.name}${vPick.rel ? ' (' + vPick.rel + ')' : ''}${vPick.why ? ' · ' + vPick.why : ''}` : '받을 사람을 골라 주세요';
+    const G = $('vchGive'); G.textContent = '';
+    vals.forEach(v=>{ const l = VCH.stock[v] - vUsed(v); const bt = document.createElement('button'); bt.type = 'button';
+      bt.className = 'btn ' + (v >= 5 ? '' : 'green'); bt.textContent = `${won(v)} 1장 주기`; bt.disabled = !vPick || l <= 0;
+      if(l <= 0) bt.textContent = `${won(v)} 다 줬어요`;
+      bt.onclick = ()=>{ if(!vPick) return; VCH.log.push({t:Date.now(), id:vPick.id||'', name:vPick.name, rel:vPick.rel||'', why:vPick.why||'', v}); vSave(); vPick = null; $('vchName').value = ''; $('vchSel').value = ''; renderVch(); };
+      G.append(bt); });
+    { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn gray'; bt.textContent = '🤫 비밀 선물';
+      bt.disabled = !vPick;
+      bt.onclick = ()=>{ if(!vPick) return; VCH.log.push({t:Date.now(), id:vPick.id||'', name:vPick.name, rel:vPick.rel||'', why:vPick.why||'', v:'m'}); vSave(); vPick = null; $('vchName').value = ''; $('vchSel').value = ''; renderVch(); };
+      G.append(bt); }
+    // 기록
+    const L = $('vchLog'); L.textContent = '';
+    const paper = VCH.log.filter(x=>x.v!=='m');
+    $('vchCnt').textContent = VCH.log.length ? `종이 ${paper.length}장 · ${won(paper.reduce((a,x)=>a+x.v,0))}` + (mob.length ? ` · 비밀 선물 ${mob.length}명` : '') : '';
+    [...VCH.log].map((x,i)=>[x,i]).reverse().forEach(([x,i])=>{ const li = document.createElement('li');
+      const t = document.createElement('span'); t.className = 't'; t.textContent = hm(new Date(x.t));
+      const w = document.createElement('span'); w.className = 'w'; w.textContent = x.name + (x.rel ? ` (${x.rel})` : '');
+      if(x.why){ const sm = document.createElement('small'); sm.textContent = x.why; w.append(sm); }
+      const a = document.createElement('span'); a.className = 'a'; a.textContent = x.v==='m' ? '🤫 비밀 선물 (나중에)' : won(x.v);
+      const u = document.createElement('button'); u.type = 'button'; u.textContent = '취소';
+      u.onclick = ()=>{ VCH.log.splice(i, 1); vSave(); renderVch(); };
+      li.append(t, w, a, u); L.append(li); });
+    if(!VCH.log.length){ const li = document.createElement('li'); li.className = 'vem'; li.textContent = '아직 준 상품권이 없어요'; L.append(li); }
+    // 장수 고치기
+    const St = $('vchStock');
+    if(!St.contains(document.activeElement)){
+      St.textContent = '';
+      vals.forEach(v=>{ const lb = document.createElement('label'); lb.append(won(v) + '권');
+        const inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.max = 200; inp.value = VCH.stock[v];
+        inp.onchange = ()=>{ VCH.stock[v] = Math.max(0, Math.min(200, parseInt(inp.value)||0)); vSave(); renderVch(); };
+        lb.append(inp, '장'); St.append(lb); });
+    }
+  }
+  $('vchBtn').addEventListener('click', ()=>{ $('vchOv').hidden = false; renderVch(); });
+  $('vchX').addEventListener('click', ()=>{ $('vchOv').hidden = true; });
+  $('vchOv').addEventListener('click', e=>{ if(e.target === $('vchOv')) $('vchOv').hidden = true; });
+  addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('vchOv').hidden) $('vchOv').hidden = true; });
+  $('vchSel').addEventListener('change', ()=>{ const p = people.get($('vchSel').value); vPick = p ? {id:p.id, name:p.name, rel:p.rel||'', why:''} : null; $('vchName').value = ''; renderVch(); });
+  $('vchName').addEventListener('input', ()=>{ const t = $('vchName').value.trim(); if(!t){ vPick = null; renderVch(); return; }
+    const [n, ...w] = t.split(/\s*[·,]\s*/); vPick = {id:'', name:n.slice(0,12), rel:'', why:w.join(' ').slice(0,20)}; $('vchSel').value = ''; renderVch(); });
+  $('vchClr').addEventListener('click', ()=>{
+    if(Date.now() - vClrAsk > 3000){ vClrAsk = Date.now(); $('vchClr').textContent = '한 번 더 누르면 지워져요'; setTimeout(()=>{ $('vchClr').textContent = '기록 모두 지우기 (리허설 뒤)'; }, 3000); return; }
+    VCH.log = []; vSave(); vClrAsk = 0; $('vchClr').textContent = '기록 모두 지우기 (리허설 뒤)'; renderVch(); });
 
   // 시작 전에 미리 누른 사람: 그 문제는 쉼 (문제 번호 -> [{id,name,rel}])
   const F = store.get('dq_fouls') || {};
@@ -1866,7 +2040,7 @@ if(isHost){
 
   function render(){
     const first = S.order[0];
-    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost();
+    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderVch();
     $('hPhase').textContent = S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = first ? first.name : '-';
