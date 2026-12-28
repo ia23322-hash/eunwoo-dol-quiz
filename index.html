@@ -50,6 +50,10 @@ background:radial-gradient(circle at 35% 30%,#ff9f84,var(--main) 55%,var(--main2
 @media (prefers-reduced-motion:reduce){.live .buzz{animation:none!important}}
 .small{font-size:14px;color:#8d7d6b;text-align:center}
 .dexit[hidden]{display:none}
+.stime[hidden]{display:none}
+.stime{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px;padding:18px 24px;border-radius:22px;background:var(--d1);border:1px solid var(--dl);font-size:clamp(20px,2vw,26px);line-height:1.35}
+.stime b{font:400 1em/1.35 Jua,system-ui,sans-serif;opacity:.75}
+.stime span strong{color:#2fae7a}
 mark.tm{padding:1px 9px;border-radius:7px;font-weight:700;white-space:nowrap}
 mark.tm.g{background:#2fae7a;color:#fff}
 mark.tm.o{background:#f08a24;color:#fff}
@@ -760,6 +764,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
   <span class="num" id="sNum"></span>
   <h2 id="sTitle"></h2>
   <p class="d" id="sDesc"></p>
+  <div class="stime" id="sTime" hidden></div>
   <div class="sqr" id="sQr" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" aria-hidden="true"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#222" d="M2 2.5h7m1 0h2m3 0h1m2 0h5m1 0h3m1 0h7m-33 1h1m5 0h1m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m6 0h2m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m2 0h1m1 0h1m2 0h6m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h2m5 0h2m1 0h1m2 0h2m-25 1h1m1 0h2m1 0h3m1 0h2m1 0h1m3 0h4m1 0h2m1 0h1m1 0h1m2 0h1m1 0h2m-33 1h2m2 0h1m3 0h1m7 0h1m1 0h2m2 0h3m1 0h2m1 0h2m1 0h1m-33 1h1m4 0h2m3 0h3m1 0h1m2 0h1m2 0h2m1 0h7m1 0h2m-31 1h3m2 0h1m2 0h1m2 0h3m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m-30 1h1m4 0h2m4 0h2m5 0h2m5 0h1m1 0h3m1 0h1m-32 1h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m1 0h1m5 0h1m2 0h1m2 0h2m-32 1h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h2m1 0h2m4 0h2m1 0h1m1 0h3m1 0h1m-27 1h1m2 0h1m1 0h3m2 0h1m1 0h1m2 0h3m2 0h3m1 0h3m-31 1h4m2 0h1m3 0h1m1 0h4m2 0h4m1 0h4m1 0h1m1 0h1m-30 1h4m3 0h2m1 0h1m2 0h5m1 0h4m1 0h2m1 0h2m2 0h1m-33 1h3m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5m1 0h2m-31 1h1m2 0h2m8 0h2m3 0h2m1 0h1m2 0h1m2 0h1m2 0h2m-32 1h2m1 0h1m1 0h2m2 0h2m1 0h1m4 0h3m1 0h1m1 0h1m4 0h2m-31 1h3m6 0h2m1 0h2m1 0h1m2 0h1m4 0h1m2 0h2m1 0h2m1 0h1m-31 1h6m1 0h3m4 0h3m3 0h3m2 0h2m1 0h3m-32 1h1m1 0h3m2 0h2m3 0h1m2 0h1m2 0h1m4 0h1m2 0h1m1 0h1m2 0h1m-33 1h1m1 0h1m1 0h3m1 0h2m1 0h1m3 0h1m1 0h1m2 0h1m1 0h7m2 0h2m-25 1h1m1 0h2m3 0h3m1 0h1m4 0h1m3 0h2m-30 1h7m1 0h1m2 0h1m7 0h2m1 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m1 0h4m4 0h1m2 0h1m3 0h5m-33 1h1m1 0h3m1 0h1m4 0h1m5 0h1m2 0h1m2 0h6m1 0h2m-32 1h1m1 0h3m1 0h1m1 0h3m2 0h2m2 0h7m3 0h1m1 0h4m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m3 0h2m1 0h1m2 0h1m1 0h2m1 0h1m-30 1h1m5 0h1m3 0h8m1 0h1m3 0h3m1 0h2m3 0h1m-33 1h7m1 0h2m1 0h3m1 0h1m1 0h2m2 0h1m3 0h1m2 0h1m1 0h1"/></svg><div><b>휴대폰 카메라로 찍으면<br>퀴즈 입장!</b><p>ia23322-hash.github.io/eunwoo-dol-quiz</p><div class="sqn" id="sQrN"></div></div></div>
   <div class="slink" id="sLink" hidden>
     <div class="jhead"><b>휴대폰 입장 현황</b><span class="sqn" id="sLinkN"></span></div>
@@ -1128,7 +1133,7 @@ const isHost = location.hash === '#' + HOST_KEY;
 // 돌잔치 순서 (사회자 화면 왼쪽 메뉴). 순서를 바꾸려면 이 목록만 고치면 돼요.
 // go: 'buzz' = 버튼 퀴즈 화면, 'hair' = 머리카락 사진 퀴즈 열기
 const PROGRAM = [
-  {k:'open', wait:true, old:['하객 입장 · 식사'], t:'하객 입장 · 대기', d:'시작 전 대기 화면',
+  {k:'open', wait:true, sched:true, old:['하객 입장 · 식사'], t:'하객 입장 · 대기', d:'시작 전 대기 화면',
    say:['오늘 은우의 첫 생일에 와 주셔서 진심으로 감사합니다.','잠시 후 은우의 첫 돌잔치를 시작하겠습니다. 편하게 자리에 앉아 조금만 기다려 주세요!'],
    tips:['식사는 행사가 모두 끝난 뒤에 해요','휴대폰 입장(링크)은 돌잡이 준비 때 해요']},
   {k:'start', min:2, t:'개식 선언', d:'사회자 인사',
@@ -1449,9 +1454,22 @@ if(isHost){
       else el.append(x);
     });
   }
+  // 예약 시간: 11:30 시작, 1:30까지 (2시간). 행사 끝 시각은 순서별 예상 시간을 더해 계산
+  const EVENT = {start:[11,30], end:[13,30]};
+  const clock = m => { const h = Math.floor(m/60), mm = String(m%60).padStart(2,'0'); return `${h<12?'오전':'오후'} ${h>12?h-12:h}:${mm}`; };
+  function showSched(p){
+    const box = $('sTime'); box.hidden = !p.sched; if(!p.sched) return;
+    const st = EVENT.start[0]*60+EVENT.start[1], en = EVENT.end[0]*60+EVENT.end[1];
+    const tot = PROGRAM.filter(x=>!x.wait).reduce((a,x)=>a+(x.min||0),0), done = st + tot;
+    const row = (k, v, strong) => { const b=document.createElement('b'); b.textContent=k; const sp=document.createElement('span'); if(strong){ const s=document.createElement('strong'); s.textContent=strong; sp.append(s, ' '); } sp.append(v); box.append(b, sp); };
+    box.textContent = '';
+    row('예약', `${clock(st)} ~ ${clock(en)} (모두 ${Math.round((en-st)/6)/10}시간)`);
+    row('행사', `~ 약 ${clock(done)} (약 ${tot}분)`, `${clock(st)} 시작`);
+    row('식사', done < en ? `약 ${clock(done)} ~ ${clock(en)} (약 ${en-done}분)` : '예상 시간이 예약 시간을 넘어요');
+  }
   function showStepPage(p, i){
     $('sNum').textContent = p.wait ? '시작 전 대기' : topNo(i) + ' / ' + topTotal();
-    showQrN();
+    showQrN(); showSched(p);
     $('sTitle').textContent = p.t; $('sDesc').textContent = [p.d, p.min ? `예상 약 ${p.min}분` : ''].filter(Boolean).join(' · '); $('sQr').hidden = !p.qr; $('sLink').hidden = !p.link; renderJoin();
     const tp = $('sTips'); tp.textContent = ''; tp.hidden = !(p.tips||[]).length;
     if(p.tips && p.tips.length){ const tb=document.createElement('b'); tb.textContent='준비 · 체크'; const ul=document.createElement('ul'); p.tips.forEach(t=>{ const li=document.createElement('li'); markTip(li, t); ul.append(li); }); tp.append(tb, ul); }
