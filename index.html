@@ -370,6 +370,7 @@ button.ditem:not(:disabled):active{transform:translateY(2px)}
 .dvt .fc{display:block;width:38px;height:38px}
 .dvt .fc svg{display:block;width:100%;height:100%}
 .dvt b{font:400 11px/1.2 "Gowun Dodum",system-ui,sans-serif;color:#5e4f3f;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dvt small{font:400 10px/1.2 "Gowun Dodum",system-ui,sans-serif;color:#9a8a78;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dvt.self b{color:var(--main2);font-weight:700}
 .dvt.win .fc{border-radius:50%;box-shadow:0 0 0 3px #ffcf4a}
 .dvt.pop{animation:dpop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -389,6 +390,7 @@ button.ditem:not(:disabled):active{transform:translateY(2px)}
 #giftOv .dvt{width:calc(var(--fcs,60px) + 18px)}
 #giftOv .dvt .fc{width:var(--fcs,60px);height:var(--fcs,60px)}
 #giftOv .dvt b{font-size:clamp(14px,1.9vh,20px)}
+#giftOv .dvt small,#dolOv .dvt small{font-size:clamp(11px,1.5vh,16px)}
 body.host #giftOv{--fcs:clamp(46px,7vh,80px)}
 .gfboard .gfnone{grid-column:1/-1;text-align:center;padding:40px 10px;font:400 24px/1.4 Jua,system-ui,sans-serif;color:#a99a88}
 @media (min-width:901px){
@@ -424,6 +426,7 @@ body.host #dolOv{--fcs:clamp(46px,7.6vh,88px)}
 .dolov-msg .dvt{width:auto}
 .dolov-msg .dvt .fc{width:64px;height:64px}
 .dolov-msg .dvt b{font:400 24px/1.3 Jua,system-ui,sans-serif;color:inherit}
+.dolov-msg .dvt small{font-size:15px;color:inherit;opacity:.75}
 .dolov-msg.spin{background:#fff3d6;color:#a86a00}
 @media (max-width:700px){ #dolOv .dboard{grid-template-columns:1fr 1fr} }
 @media (min-width:901px){
@@ -453,6 +456,7 @@ body.host #dolOv .ditem.ans{border-color:#2fae7a;background:rgba(47,174,122,.13)
 body.host #dolOv .ditem.ans .dn{background:#2fae7a;color:#fff}
 body.host #dolOv .ditem.dim{opacity:.32}
 body.host #dolOv .dvt b{color:#dcdcdf}
+body.host #dolOv .dvt small,body.host #giftOv .dvt small{color:#8e8e93}
 body.host #dolOv .dempty{color:var(--dt2)}
 body.host .dolov-msg{background:rgba(47,174,122,.16);color:#6fe0ac}
 body.host .dolov-msg.spin{background:rgba(255,190,60,.14);color:#ffc75a}
@@ -909,7 +913,9 @@ function voterChip(o, cls){
   const d = document.createElement('span'); d.className = 'dvt' + (cls ? ' '+cls : '');
   const f = document.createElement('span'); f.className = 'fc'; f.innerHTML = faceSvg(o.rel, o.name);
   const b = document.createElement('b'); b.textContent = o.name;
-  d.append(f, b); d.title = o.rel ? `${o.name} (${o.rel})` : o.name; return d;
+  d.append(f, b);
+  if(o.rel){ const r = document.createElement('small'); r.textContent = o.rel; d.append(r); }
+  d.title = o.rel ? `${o.name} (${o.rel})` : o.name; return d;
 }
 const quizSrc = k => { const n = QUIZ.order[k-1]; return n ? QUIZ.imgs[n-1] : ''; };
 const quizFull = k => { const n = QUIZ.order[k-1]; return n ? QUIZ.full[n-1] : ''; };
