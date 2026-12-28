@@ -1067,9 +1067,11 @@ const T = {state:`${ROOM}/state`, buzz:`${ROOM}/buzz`, hello:`${ROOM}/hello`, as
 
 const $ = id => document.getElementById(id);
 // 사회자 연결 링크(#host&s=키)로 열면 키를 이 컴퓨터에 넣고 주소에서는 바로 지움
-{ const m = location.hash.match(/^#([^&]+)&s=([A-Za-z0-9_]{20,})$/);
+// (카톡 등에서 &가 &amp;로 바뀌거나 키가 ●●●●로 가려진 링크도 사회자 화면으로 열림)
+{ const hs = location.hash.replace(/&amp;/g, '&'), m = hs.match(/^#([^&]+)&s=([A-Za-z0-9_]{20,})$/);
   if(m){ try{ localStorage.setItem('dq_ghtok', JSON.stringify(m[2])); localStorage.setItem('dq_ghgid', '""'); }catch(e){}
-    history.replaceState(null, '', location.pathname + location.search + '#' + m[1]); } }
+    history.replaceState(null, '', location.pathname + location.search + '#' + m[1]); }
+  else if(/^#[^&]+&/.test(hs)){ history.replaceState(null, '', location.pathname + location.search + hs.replace(/&.*$/, '')); } }
 const isHost = location.hash === '#' + HOST_KEY;
 // 돌잔치 순서 (사회자 화면 왼쪽 메뉴). 순서를 바꾸려면 이 목록만 고치면 돼요.
 // go: 'buzz' = 버튼 퀴즈 화면, 'hair' = 머리카락 사진 퀴즈 열기
@@ -1336,7 +1338,7 @@ if(isHost){
   $('sbCloud').addEventListener('click', ()=>{ $('sbCl').hidden = !$('sbCl').hidden; clPanel(); $('sbPwErr').textContent = ''; if(!$('sbCl').hidden && !gh.tok) $('sbPw').focus(); });
   $('sbPwX').addEventListener('click', ()=>{ $('sbCl').hidden = true; });
   $('sbLink').addEventListener('click', async ()=>{
-    const url = location.origin + location.pathname + '#' + HOST_KEY + '&s=' + gh.tok;
+    const url = location.origin + location.pathname.replace(/index\.html$/, '') + 'host/#s=' + gh.tok;   // 미리보기가 '사회자 전용'으로 나오는 주소
     let ok = false;
     try{ await navigator.clipboard.writeText(url); ok = true; }catch(e){}
     if(!ok){ const t = document.createElement('textarea'); t.value = url; document.body.append(t); t.select(); try{ ok = document.execCommand('copy'); }catch(e){} t.remove(); }
