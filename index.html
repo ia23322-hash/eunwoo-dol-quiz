@@ -216,7 +216,7 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .sbar .sbl{grid-column:1/3;display:flex;gap:10px;align-items:baseline}
 .sbar .sbl b{font:400 17px/1.2 Jua,system-ui,sans-serif;color:var(--main2)}
 .sbar .sbl span{font-size:13px;color:#9a8a76}
-.sbar .sbl .sbc{margin-left:auto;border:0;background:#fbf3e6;color:#8a7864;border-radius:999px;padding:3px 12px;font:400 13px/1.4 Jua,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.sbar .sbl .sbc{display:none;margin-left:auto;border:0;background:#fbf3e6;color:#8a7864;border-radius:999px;padding:3px 12px;font:400 13px/1.4 Jua,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .sbar .sbl .sbc.on{background:#dff5ea;color:#1f7a55}
 .sbar .sbl .sbc.warn{background:#fde3df;color:#c03a28}
 .sbcl{position:fixed;z-index:40;top:44px;right:20px;width:340px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:16px;font-size:14px;line-height:1.5;color:#5e4f3f}
@@ -1306,7 +1306,11 @@ if(isHost){
     people.set(d.id,{id:String(d.id).slice(0,20),name:String(d.name||'').slice(0,12),rel:String(d.rel||'').slice(0,12),seen:Date.now()});
     store.set('dq_people',[...people.values()]);
     renderPeople();
+    // 새로 들어왔거나 다시 연결한 하객에게 지금 화면을 바로 보내 줌
+    // (무료 공개 서버는 마지막 상태를 보관해 주지 않을 때가 있어서 retain만 믿지 않음)
+    clearTimeout(stateQ); stateQ = setTimeout(()=>pub(T.state, S, true), 250);
   };
+  let stateQ = 0;
   onConnect = ()=>{ client.subscribe([T.buzz,T.hello]); pub(T.state,S,true); pub(T.ask,{t:Date.now()}); if(typeof cloudSync==='function') cloudSync(); };
 
   const qkeep = ()=>({quiz:S.quiz||0, qi:S.qi||0, qrev:!!S.qrev, qfull:!!S.qfull, qout:S.qout||[], qwin:S.qwin||null, qlog:S.qlog||[]});
