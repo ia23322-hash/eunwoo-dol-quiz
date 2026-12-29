@@ -515,6 +515,18 @@ body.host .dolov-msg{background:rgba(47,174,122,.16);color:#6fe0ac}
 .vov h3 small{font-size:15px;color:var(--dt,#8a7864)}
 .vov .btn{width:auto;margin:0;padding:10px 18px;font-size:17px}
 .vtodo{margin:14px 0 6px;font-size:16px}
+.bgi{border:1px solid var(--dl,#eee);border-radius:14px;margin:0 0 8px;overflow:hidden}
+.bgi>button{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bgi>button i{font-style:normal;flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--d2,#fbf3e6);font-weight:700}
+.bgi>button b{font:400 21px/1.2 Jua,system-ui,sans-serif}
+.bgi>button small{display:block;opacity:.7;font-size:14px}
+.bgi>button em{margin-left:auto;font-style:normal;font-size:13px;padding:3px 9px;border-radius:999px;background:#2fae7a;color:#fff}
+.bgi.on{border-color:#f08a24}
+.bgi .bgd{padding:4px 16px 14px 54px;font-size:16px;line-height:1.55}
+.bgi .bgd h5{margin:8px 0 2px;font-size:14px;opacity:.7}
+.bgi .bgd ul{margin:0;padding-left:1.1em}
+.bgi .bgd .ans{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:8px;background:#2fae7a;color:#fff;font-weight:700}
+.bgi .bgd .ans.none{background:#f08a24}
 .vtodo small{font-weight:400;opacity:.7}
 .vsum{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .vsum div{flex:1;min-width:150px;background:var(--d2,#fbf3e6);border-radius:14px;padding:10px 14px}
@@ -802,6 +814,8 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
         <button class="btn green" id="hStart">시작</button>
         <button class="btn gray" id="hReset">리셋</button>
       </div>
+      <button class="btn" id="hWrong" hidden>❌ 틀렸어요 · 이 게임 끝까지 쉬기</button>
+      <div class="small" id="hOut" style="text-align:left;margin:-4px 0 12px" hidden></div>
       <button class="btn purple" id="hQuiz">사진 퀴즈 · 은우 머리카락 찾기</button>
       <div class="card">
         <div class="jua" style="font-size:20px">누른 순서 <span class="small" id="hRound"></span></div>
@@ -810,6 +824,11 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
       </div>
     </div>
     <div>
+      <div class="card bgcard">
+        <div class="jua" style="font-size:20px">버튼 게임 5가지 <span class="small" id="bgNow"></span></div>
+        <p class="small" style="text-align:left;margin:4px 0 8px">칸을 누르면 설명이 펼쳐지고, 그 게임이 '지금 게임'이 돼요. 틀린 사람 기록은 게임마다 새로 시작해요.</p>
+        <div id="bgList"></div>
+      </div>
       <div class="card">
         <div class="jua" style="font-size:20px">입장한 하객 <span class="count" id="hCount">0</span>명</div>
         <ul id="hPeople"></ul>
@@ -976,6 +995,19 @@ const AI = {
 // 문제 사진이 아직 없는 문제는 빼고 진행 (사진을 받으면 img/reveal만 채우면 다시 나옴)
 AI.q = AI.q.filter(q=>q.img);
 const AI_N = AI.q.filter(q=>!q.practice).length;
+// 버튼 게임 5가지: 사회자 화면에서 칸을 누르면 설명이 펼쳐져요 (진행은 사회자 재량)
+// ans: 정답. 사이트는 누구나 볼 수 있어서 글자를 살짝 섞어 저장해요 → 사회자 화면에서만 풀어서 보여 줘요. 비어 있으면 ''.
+const BGAMES = [
+  {t:'은우 이름 뜻 맞히기', d:'보기를 하나씩 듣다가 진짜다 싶으면 꾹!',
+   how:['사회자가 보기를 1번부터 하나씩 말로 읽어요 (한자는 화면에 안 띄워요)','진짜라고 생각하면 바로 「정답!」을 누르고 크게 말하기','틀리면 이 게임이 끝날 때까지 쉬어요 → 「❌ 틀렸어요」를 누르면 나머지 분들로 계속'],
+   opts:['1번 · 은혜 은, 집 우 — “은혜가 가득한 집!”','2번 · 은혜 은, 비 우 — “은혜가 비처럼 내려요!”','3번 · 은혜 은, 벗 우 — “모두에게 고마운 친구!”','4번 · 은혜 은, 도울 우 — “은혜로 남을 돕는 사람!”','5번 · 은혜 은, 깃 우 — “은혜의 날개를 달고 훨훨!”'],
+   ans:'=kCiyuONoACsayOI4qJ7E+46gwCgdyOIciZ7A2J7'},
+  {t:'은우 생일 맞히기', d:'은우가 태어난 날은 몇 월 며칠?', how:['문제를 읽고 「시작」 → 가장 먼저 누른 분이 답하기','틀리면 「❌ 틀렸어요」 → 이 게임 끝까지 쉬고 나머지 분들로 계속'], ans:''},
+  {t:'태어날 때 몸무게', d:'은우가 태어났을 때 몸무게는?', how:['문제를 읽고 「시작」 → 가장 먼저 누른 분이 답하기','가장 가까운 답을 정답으로 쳐도 돼요 (사회자 재량)'], ans:''},
+  {t:'은우가 좋아하는 장난감', d:'은우가 제일 좋아하는 장난감은?', how:['문제를 읽고 「시작」 → 가장 먼저 누른 분이 답하기','틀리면 「❌ 틀렸어요」 → 이 게임 끝까지 쉬고 나머지 분들로 계속'], ans:''},
+  {t:'은우의 첫 말', d:'은우가 처음으로 한 말은?', how:['문제를 읽고 「시작」 → 가장 먼저 누른 분이 답하기','틀리면 「❌ 틀렸어요」 → 이 게임 끝까지 쉬고 나머지 분들로 계속'], ans:''}
+];
+const unmix = t => { try{ return decodeURIComponent(escape(atob(String(t).split('').reverse().join('')))); }catch(e){ return ''; } };
 // 숫자 퀴즈: 하객이 숫자를 적어 내고, 정답에 가장 가까운 사람이 1등 (차이가 같으면 먼저 낸 사람)
 const NUM = {
   q: [
@@ -1164,13 +1196,8 @@ const PROGRAM = [
   {k:'present', min:4, t:'은우 선물 전달', d:'친가 → 외가 → 가까운 가족 순서로 선물',
    say:['이번에는 은우의 첫 생일을 축하하며 가족분들이 은우에게 선물을 전해 주시는 시간입니다.','먼저 친가 할아버지, 할머니께서 앞으로 나와 주세요. 은우에게 덕담 한마디씩 부탁드립니다!','다음은 외가 할아버지, 할머니 모시겠습니다. 은우에게 덕담 한마디씩 부탁드립니다!','이어서 고모, 이모, 삼촌 등 가족분들도 은우에게 선물 전해 주세요.','선물 주신 모든 분들께 큰 박수 부탁드립니다!'],
    tips:['① 엄마나 아빠가 은우를 안고 앞쪽 가운데로 나오면 시작','② *친가 할아버지·할머니*: 함께 나와 선물 + {g:덕담 한마디씩}','③ *외가 할아버지·할머니*: 똑같이 선물 + {g:덕담 한마디씩}','④ *고모·이모·삼촌 등 가까운 가족*: 가족별로 선물만 주고 들어가기 {o:덕담 없음}','⑤ 마무리: 엄마 아빠 짧은 감사 인사 + 큰 박수','은우가 졸려 하면 단체 사진 직전으로 미루기']},
-  {k:'buzz', min:10, hide:true, t:'버튼 퀴즈', d:'선착순 정답 맞히기', go:'buzz',
-   say:['이제 퀴즈 시간입니다! 휴대폰에 \'정답!\' 버튼 보이시죠?','제가 문제를 읽고 시작을 누르면 버튼이 켜져요. 가장 먼저 누른 분께 답할 기회를 드립니다.','시작 전에 미리 누르면 한 문제 쉬어야 하니 조심하세요!',
-        '[문제 1] 은우가 태어난 날은 몇 월 며칠일까요? (정답: )',
-        '[문제 2] 은우가 태어났을 때 몸무게는? (정답: )',
-        '[문제 3] 은우 이름은 누가 지었을까요? (정답: )',
-        '[문제 4] 은우가 제일 좋아하는 장난감은? (정답: )',
-        '[문제 5] 은우가 처음으로 한 말은? (정답: )']},
+  {k:'buzz', min:8, t:'버튼 게임', d:'5가지 · 가장 먼저 누르고 말하기', go:'buzz',
+   say:['이제 버튼 게임! 휴대폰에 \'정답!\' 버튼 보이시죠?','제가 문제를 내고 시작을 누르면 버튼이 켜져요. 가장 먼저 누른 분이 답을 말해 주세요.','단, 틀리면 그 게임이 끝날 때까지 쉬어야 해요! 게임 설명은 오른쪽 「버튼 게임 5가지」를 눌러서 보세요.']},
   {k:'hair', min:3, t:'머리카락 퀴즈', d:`은우 머리 찾기 (${QUIZ.order.length}장)`, go:'hair',
    say:['이제 게임 시간입니다! 먼저 은우 머리카락 찾기! 사진이 한 장씩 나오는데, 몇 장인지는 비밀입니다.','은우 머리 같으면 5초 안에 \'은우다!\'를 눌러 주세요. 은우가 아닌데 누르면 게임 끝까지 탈락이에요.','은우 머리는 딱 한 장! 끝까지 안 누르면 기회가 날아가요. 가장 먼저 맞힌 분께 선물을 드립니다.']},
   {k:'ai', min:2, t:'AI 진짜 은우 찾기', d:`${AI_N}문제 · 끝까지 살아남기`, go:'ai',
@@ -1686,6 +1713,7 @@ if(isHost){
     }
     if(fouled(S.round,d.id)) return;
     if(S.quiz && (S.qout||[]).includes(d.id)) return;
+    if((S.bout||[]).includes(d.id)) return;   // 버튼 게임에서 틀려서 쉬는 중
     if(S.phase!=='open' || d.round!==S.round || !d.id || S.order.some(o=>o.id===d.id)) return;
     S.order.push({id:String(d.id).slice(0,20), name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t:Date.now()});
     if(S.order.length===1) S.firstAt = Date.now();
@@ -1705,8 +1733,34 @@ if(isHost){
   onConnect = ()=>{ client.subscribe([T.buzz,T.hello]); pubState(); pub(T.ask,{t:Date.now()}); if(typeof cloudSync==='function') cloudSync(); };
 
   const qkeep = ()=>({quiz:S.quiz||0, qi:S.qi||0, qrev:!!S.qrev, qfull:!!S.qfull, qout:S.qout||[], qwin:S.qwin||null, qlog:S.qlog||[]});
-  $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], ...qkeep()}; broadcast(); };
-  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[], ...qkeep()}; broadcast(); };
+  const bkeep = ()=>({bg:S.bg??-1, bout:S.bout||[]});   // 버튼 게임: 지금 게임 번호, 이 게임에서 틀려서 쉬는 사람
+  $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], ...qkeep(), ...bkeep()}; broadcast(); };
+  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), ...bkeep()}; broadcast(); };
+  // 틀렸어요: 가장 먼저 누른 분은 이 게임 끝까지 쉬고, 나머지 분들로 바로 다시 (버튼이 다시 켜져요)
+  $('hWrong').onclick = ()=>{ const f = S.order?.[0]; if(!f) return;
+    S = {phase:'open', round:S.round+1, order:[], ...qkeep(), bg:S.bg??-1, bout:[...new Set([...(S.bout||[]), f.id])]}; broadcast(); };
+  let bgOpen = store.get('dq_bgopen') ?? -1;
+  function renderBg(){
+    const L = $('bgList'); if(!L) return; L.textContent = '';
+    BGAMES.forEach((g,i)=>{ const w = document.createElement('div'); w.className = 'bgi' + (S.bg===i ? ' on' : '');
+      const bt = document.createElement('button'); bt.type = 'button';
+      const n = document.createElement('i'); n.textContent = i+1; const tx = document.createElement('span'); const b = document.createElement('b'); b.textContent = g.t; const sm = document.createElement('small'); sm.textContent = g.d; tx.append(b, sm);
+      bt.append(n, tx); if(S.bg===i){ const em = document.createElement('em'); em.textContent = '지금 게임'; bt.append(em); }
+      bt.onclick = ()=>{ bgOpen = bgOpen===i ? -1 : i; store.set('dq_bgopen', bgOpen);
+        if(bgOpen===i && S.bg!==i){ S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:i, bout:[]}; broadcast(); } else renderBg(); };
+      w.append(bt);
+      if(bgOpen===i){ const d = document.createElement('div'); d.className = 'bgd';
+        const sec = (h, list) => { const hh = document.createElement('h5'); hh.textContent = h; const ul = document.createElement('ul'); list.forEach(x=>{ const li = document.createElement('li'); li.textContent = x; ul.append(li); }); d.append(hh, ul); };
+        sec('진행', g.how || []); if(g.opts) sec('보기', g.opts);
+        const hh = document.createElement('h5'); hh.textContent = '정답 (사회자만)'; const a = document.createElement('span'); const av = g.ans ? unmix(g.ans) : '';
+        a.className = 'ans' + (av ? '' : ' none'); a.textContent = av || '아직 비어 있어요 · 사회자가 알고 있기'; d.append(hh, a);
+        w.append(d); }
+      L.append(w); });
+    const outs = (S.bout||[]).map(id=>people.get(id)?.name || '').filter(Boolean);
+    $('bgNow').textContent = S.bg>=0 && BGAMES[S.bg] ? `· 지금: ${S.bg+1}. ${BGAMES[S.bg].t}` : '';
+    $('hOut').hidden = !outs.length; $('hOut').textContent = `이 게임에서 쉬는 사람: ${outs.join(', ')}`;
+    $('hWrong').hidden = !S.order?.[0];
+  }
 
   // 사진 퀴즈 (한 장씩)
   $('hQuiz').onclick = ()=>{
@@ -2184,7 +2238,7 @@ if(isHost){
 
   function render(){
     const first = S.order[0];
-    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderVch();
+    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderVch(); renderBg();
     $('hPhase').textContent = S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = first ? first.name : '-';
@@ -2526,7 +2580,7 @@ else {
     if(renderDol()) return;
     if(renderNum()) return;
     if(renderAi()) return;
-    if((S.pre || (S.idle && S.phase!=='open' && !S.order?.length)) && !S.quiz){
+    if((S.pre || S.idle) && !S.quiz){   // 버튼 게임 순서가 아니면 정답 버튼 대신 대기 안내
       renderQuiz(); $('stage').hidden = true; $('gWelcome').hidden = false; $('gShare').hidden = false;
       $('gwT').textContent = S.pre ? '입장 완료! 🎉' : '잠시만 기다려 주세요 😊';
       $('gwP').textContent = S.pre ? '곧 돌잡이 예측이 시작돼요. 사회자가 시작하면 이 화면이 바로 바뀌어요.' : '다음 게임이 시작되면 이 화면이 바로 바뀌어요.';
@@ -2538,7 +2592,10 @@ else {
     btn.classList.remove('win','foul','off'); stage.classList.remove('live'); btn.disabled=false;
     btn.textContent='정답!';
     const nextRound = S.phase==='open' ? S.round+1 : S.round;
-    if(foulRound===nextRound && (S.phase!=='open' || first)){
+    if((S.bout||[]).includes(myId) && !(first && first.id===myId)){
+      btn.classList.add('foul'); btn.textContent='쉬는 중'; btn.disabled=true; st.textContent='이번 게임은 쉬어요 😅';
+      sub.textContent='틀려서 이 게임이 끝날 때까지 쉬어요. 다음 게임에서 다시 도전!';
+    } else if(foulRound===nextRound && (S.phase!=='open' || first)){
       btn.classList.add('foul'); btn.textContent='쉬는 중'; st.textContent='앗! 시작 전에 눌렀어요';
       sub.textContent='다음 문제는 쉬어야 해요. 사회자가 시작한 뒤에 눌러 주세요';
     } else if(S.phase==='open' && !first && foulRound===S.round){
