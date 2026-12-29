@@ -514,6 +514,8 @@ body.host .dolov-msg{background:rgba(47,174,122,.16);color:#6fe0ac}
 .vov h3{margin:0 0 6px;font:400 22px/1.2 Jua,system-ui,sans-serif}
 .vov h3 small{font-size:15px;color:var(--dt,#8a7864)}
 .vov .btn{width:auto;margin:0;padding:10px 18px;font-size:17px}
+.vtodo{margin:14px 0 6px;font-size:16px}
+.vtodo small{font-weight:400;opacity:.7}
 .vsum{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .vsum div{flex:1;min-width:150px;background:var(--d2,#fbf3e6);border-radius:14px;padding:10px 14px}
 .vsum b{display:block;font:400 30px/1.1 Jua,system-ui,sans-serif}
@@ -886,6 +888,10 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
       <h3>받을 사람 고르기</h3>
       <p class="vnote">게임에서 맞힌 사람이 자동으로 모여요. 이름을 누르고 아래에서 상품권을 고르세요. 돌잡이 당첨자는 🤫 비밀 선물로 기록하면 종이 상품권 장수에서 빠지지 않아요.</p>
       <div class="vwin" id="vchWin"></div>
+      <h4 class="vtodo">아직 못 받은 분 <small id="vchTodoN"></small></h4>
+      <div class="vwin" id="vchTodo"></div>
+      <h4 class="vtodo">👶 아기 선물 · 만원씩 <small id="vchBabyN"></small></h4>
+      <div class="vwin" id="vchBaby"></div>
       <div class="vrow"><select id="vchSel"><option value="">입장한 사람 중에서 고르기</option></select></div>
       <div class="vrow"><input id="vchName" placeholder="직접 쓰기 (예: 김민수 · 버튼 퀴즈)" autocomplete="off"></div>
       <div class="vpick" id="vchPick">받을 사람을 골라 주세요</div>
@@ -1533,7 +1539,9 @@ if(isHost){
 
   // ----- 상품권 나눠 주기: 누구에게 무엇을 줬는지 이 컴퓨터에 기록, 남은 장수·금액 계산 -----
   const VCH = store.get('dq_vch') || {};
-  VCH.stock = VCH.stock || {2:22, 5:2};   // 만원 단위: 장수
+  VCH.stock = VCH.stock || {2:14, 5:2};   // 만원 단위: 게임 상품 장수 (만원권 33장 → 2장씩 2만원 14개 + 아기 선물 만원 4장 + 예비 1장, 5만원 2장)
+  if(VCH.stock[2]===22 && VCH.stock[5]===2 && Object.keys(VCH.stock).length===2){ VCH.stock[2] = 14; store.set('dq_vch', VCH); }   // 예전 기본값(2만원 22장)이 그대로면 새 기본값으로
+  VCH.baby = VCH.baby || {};   // 아기(사촌) 선물 만원: 이름 → 준 시각. 게임 상품 장수와 따로 셈
   VCH.log = VCH.log || [];
   const vSave = () => store.set('dq_vch', VCH);
   const won = n => n >= 1 ? (n % 1 ? n.toFixed(1) : n) + '만원' : n*10000 + '원';
@@ -1573,6 +1581,22 @@ if(isHost){
       bt.onclick = ()=>{ vPick = c; $('vchName').value = ''; $('vchSel').value = ''; renderVch(); };
       W.append(bt); });
     if(!cs.length){ const em = document.createElement('span'); em.className = 'vem'; em.textContent = '아직 게임 당첨자가 없어요'; W.append(em); }
+    // 아직 못 받은 분: 가족 명단(사촌 빼고) + 입장한 분 중 상품권·비밀 선물 기록이 없는 분 (보여 주기만, 같은 분께 또 줘도 막지 않음)
+    { const nk = n => String(n||'').replace(/\s+/g,''); const gotN = new Set(VCH.log.map(x=>nk(x.name)));
+      const todo = [], seenT = new Set();
+      const addT = (name, rel, id) => { const k = nk(name); if(!k || isTester(k) || seenT.has(k) || gotN.has(k)) return; seenT.add(k); todo.push({id:id||'', name:k===nk(name) && FAMILY[k] ? k : name, rel:rel||'', why:''}); };
+      FAM_KEYS.forEach(k=>addT(k, FAMILY[k]));
+      [...people.values()].forEach(p=>{ const k = nk(p.name); if(FAMILY[k] && !FAM_KEYS.includes(k)) return; addT(p.name, p.rel, p.id); });
+      const T = $('vchTodo'); T.textContent = ''; $('vchTodoN').textContent = todo.length ? `${todo.length}명` : '';
+      todo.forEach(c=>{ const bt = document.createElement('button'); bt.type = 'button'; bt.className = vPick && vPick.name===c.name && !vPick.why ? 'on' : '';
+        bt.append(c.name + (c.rel ? ` (${c.rel})` : '')); bt.onclick = ()=>{ vPick = c; $('vchName').value = ''; $('vchSel').value = ''; renderVch(); }; T.append(bt); });
+      if(!todo.length){ const em = document.createElement('span'); em.className = 'vem'; em.textContent = '모두 받았어요 🎉'; T.append(em); } }
+    // 아기 선물: 누르면 '줬어요' 표시, 다시 누르면 취소 (게임 상품권 장수에서 빠지지 않음)
+    { const B = $('vchBaby'); B.textContent = ''; const babies = Object.keys(FAMILY).filter(k=>FAMILY[k].includes('사촌'));
+      babies.forEach(k=>{ const got = !!VCH.baby[k]; const bt = document.createElement('button'); bt.type = 'button'; bt.className = got ? 'got' : '';
+        bt.append((got ? '✓ ' : '') + k + ` (${FAMILY[k]})`); const sm = document.createElement('small'); sm.textContent = got ? `${hm(new Date(VCH.baby[k]))} 줬어요 · 누르면 취소` : '누르면 줬어요'; bt.append(sm);
+        bt.onclick = ()=>{ if(VCH.baby[k]) delete VCH.baby[k]; else VCH.baby[k] = Date.now(); vSave(); renderVch(); }; B.append(bt); });
+      $('vchBabyN').textContent = `${babies.filter(k=>VCH.baby[k]).length} / ${babies.length}명 줬어요`; }
     // 입장한 사람 목록 (고르고 있을 때는 그대로 둠)
     const sel = $('vchSel');
     if(document.activeElement !== sel){
@@ -1623,7 +1647,7 @@ if(isHost){
     const [n, ...w] = t.split(/\s*[·,]\s*/); vPick = {id:'', name:n.slice(0,12), rel:'', why:w.join(' ').slice(0,20)}; $('vchSel').value = ''; renderVch(); });
   $('vchClr').addEventListener('click', ()=>{
     if(Date.now() - vClrAsk > 3000){ vClrAsk = Date.now(); $('vchClr').textContent = '한 번 더 누르면 지워져요'; setTimeout(()=>{ $('vchClr').textContent = '기록 모두 지우기 (리허설 뒤)'; }, 3000); return; }
-    VCH.log = []; vSave(); vClrAsk = 0; $('vchClr').textContent = '기록 모두 지우기 (리허설 뒤)'; renderVch(); });
+    VCH.log = []; VCH.baby = {}; vSave(); vClrAsk = 0; $('vchClr').textContent = '기록 모두 지우기 (리허설 뒤)'; renderVch(); });
 
   // 시작 전에 미리 누른 사람: 그 문제는 쉼 (문제 번호 -> [{id,name,rel}])
   const F = store.get('dq_fouls') || {};
