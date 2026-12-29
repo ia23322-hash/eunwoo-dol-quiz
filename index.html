@@ -1433,11 +1433,12 @@ if(isHost){
   $('sBar').hidden = false;
   function showQrN(){ const n = [...people.values()].filter(p=>!isTester(p.name)).length; renderJoin(); $('sQrN').textContent = n ? `지금 ${n}명 들어왔어요 🙌` : '아직 아무도 안 들어왔어요'; }
   // 휴대폰 입장 현황: 가족 명단(친가·외가)에 ✓, 명단 밖 하객은 따로
-  const FAM_KEYS = Object.keys(FAMILY), FAM_A = FAM_KEYS.slice(0, FAM_KEYS.indexOf('권익재'));
+  // 사촌(아기들)은 입장 현황 명단에서 뺌 → 다시 넣으려면 아래 filter 줄만 지우면 됨 (이름 쓰면 관계는 그대로 떠요)
+  const FAM_KEYS = Object.keys(FAMILY).filter(k=>!FAMILY[k].includes('사촌')), FAM_A = FAM_KEYS.slice(0, FAM_KEYS.indexOf('권익재'));
   function renderJoin(){
     if($('sLink').hidden) return;
     const inn = new Set(), others = [];
-    [...people.values()].forEach(p=>{ if(isTester(p.name)) return; const k = String(p.name).replace(/\s+/g,''); if(FAMILY[k]) inn.add(k); else others.push(p); });
+    [...people.values()].forEach(p=>{ if(isTester(p.name)) return; const k = String(p.name).replace(/\s+/g,''); if(FAM_KEYS.includes(k)) inn.add(k); else others.push(p); });
     const chip = (name, rel, on)=>{ const e=document.createElement('span'); e.className='jp'+(on?' on':''); const sm=document.createElement('small'); sm.textContent=rel; e.append(name+' ', sm); return e; };
     $('jFamA').textContent=''; $('jFamB').textContent=''; $('jOther').textContent='';
     FAM_KEYS.forEach(k=>($(FAM_A.includes(k)?'jFamA':'jFamB')).append(chip(k, FAMILY[k], inn.has(k))));
