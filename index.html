@@ -414,7 +414,10 @@ body.host .sbcl button.g{background:var(--d2);color:var(--dt)}
   body.host #bzStage .bgcard{flex:1;min-height:0;overflow:auto;margin:0}
   body.host #bzOv .row2{margin-top:10px}
   body.host #bzOv .row2 .btn,body.host #bzOv #hWrong{padding:12px}
-  body.host #bzOv #hWrong{margin-top:10px;width:100%}
+  body.host #bzOv .hjudge{margin-top:10px}
+  body.host #bzOv .hjudge[hidden],body.host #bzOv .bzorder[hidden]{display:none}
+  .bzok{margin:10px 0;padding:12px 16px;border-radius:14px;background:#1f4d3a;color:#c8f5dc;font:400 20px/1.4 Jua,system-ui,sans-serif;text-align:center}
+  .bzok[hidden]{display:none}
   body.host #bzOv .bzorder{margin-top:10px;min-height:0;overflow:hidden}
   body.host #bzOv #hOrder{display:block}
   body.host #bzOv #hOrder li:nth-child(n+6){display:none}
@@ -960,10 +963,11 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
         <button class="btn green" id="hStart">시작</button>
         <button class="btn gray" id="hReset">리셋</button>
       </div>
-      <button class="btn" id="hWrong" hidden>❌ 틀렸어요 · 이 문제만 쉬기</button>
+      <div class="row2 hjudge" id="hJudge" hidden><button class="btn green" id="hRight">⭕ 정답!</button><button class="btn" id="hWrong">❌ 오답 · 이 문제만 쉬기</button></div>
+      <div class="bzok" id="hOk" hidden></div>
       <div class="small" id="hOut" style="text-align:left;margin:-4px 0 12px" hidden></div>
   <div class="small bzprize" id="bzPrize" hidden></div>
-      <div class="card bzorder">
+      <div class="card bzorder" hidden>
         <div class="jua" style="font-size:20px">누른 순서 <span class="small" id="hRound"></span></div>
         <ol id="hOrder"><li><span>아직 아무도 누르지 않았어요</span><span></span></li></ol>
         <div class="small" id="hFoul" style="text-align:left;margin-top:10px" hidden></div>
@@ -1185,7 +1189,7 @@ const ttAllRight = (S, upto) => { let ids = null; (S.tlog||[]).filter(x=>x.q<=up
 // 끝까지 다 맞힌 사람 (마지막 문제 공개 전이면 null)
 const ttBothAll = S => { const L = (S.tlog||[]).find(x=>x.q===TASTE.q.length); if(!L) return null; const ids = ttAllRight(S, TASTE.q.length); return L.right.filter(o=>ids.has(o.id)); };
 // 버튼 게임: 먼저 누른 분들이 모두 이미 상품권 받은 분이면, 아직 못 받은 분은 계속 누를 수 있어요 (상품권은 그 순서대로)
-const bzOpenFor = (S, id) => !S.quiz && !!S.order?.length && !S.order.some(o=>!ttWon(S, o.id) && !isTester(o.name)) && !ttWon(S, id) && !S.order.some(o=>o.id===id);
+const bzOpenFor = (S, id) => false && !S.quiz && !!S.order?.length && !S.order.some(o=>!ttWon(S, o.id) && !isTester(o.name)) && !ttWon(S, id) && !S.order.some(o=>o.id===id);
 // 상품권 당첨: 다 맞힌 분 중 앞 게임에서 이미 상품권 받은 분(S.won, 흑백)은 빼요
 const ttBoth = S => { const a = ttBothAll(S); if(!a) return null; const w = new Set(S.won||[]); return a.filter(o=>!w.has(o.id)); };
 const ttWon = (S, id) => (S.won||[]).includes(id);
@@ -1206,8 +1210,8 @@ const numFmt = (v, u) => Number(v).toLocaleString('ko-KR') + (u||'');
 // 읽기 쉽게: 1818350 → '181만 8,350원'
 const numKo = (v, u) => { const m = Math.floor(v/10000), r = v%10000; return (m ? m.toLocaleString('ko-KR')+'만' : '') + (r || !m ? (m ? ' ' : '') + r.toLocaleString('ko-KR') : '') + u; };
 const numOver = S => S.num && S.nrev && S.nr >= NUM.q.length;
-// 순위: 차이가 작은 순, 같으면 먼저 낸 순 (테스트는 순위에서 빠짐)
-const numRank = S => { const q = NUM.q[(S.nr||1)-1]; return Object.entries(S.nv||{}).filter(([id,o])=>!isTester(o.name)).map(([id,o])=>({id, ...o, d:numR(Math.abs(o.v-q.answer), {dec:q.dec||0})})).sort((a,b)=>a.d-b.d || a.t-b.t); };
+// 순위: 차이가 작은 순, 같으면 먼저 낸 순 (「테스트」도 순위에는 나오고 상품권만 빠짐)
+const numRank = S => { const q = NUM.q[(S.nr||1)-1]; return Object.entries(S.nv||{}).map(([id,o])=>({id, ...o, d:numR(Math.abs(o.v-q.answer), {dec:q.dec||0})})).sort((a,b)=>a.d-b.d || a.t-b.t); };
 // 문제 이름: 연습문제는 '연습문제', 나머지는 1번 문제부터
 const aiNo = r => r - AI.q.slice(0, r-1).filter(q=>q.practice).length;
 const aiLabel = r => AI.q[r-1].practice ? '연습문제' : `${aiNo(r)}번 문제`;
@@ -1848,7 +1852,7 @@ if(isHost){
   const save = ()=>{ store.set('dq_host',S); };
   // 게임에서 선물 받을 사람을 이 컴퓨터에 모아 둠 → '경품 추첨' 화면에 한꺼번에 (같은 게임을 다시 하면 바뀜)
   const WINS = store.get('dq_wins') || {};
-  const WLABEL = {taste:'텔레파시 둘 다 맞힘', hair:'머리카락 퀴즈 선착순', ai:'AI 진짜 은우 찾기 생존', num1:'숫자 퀴즈 1번 상품', num2:'숫자 퀴즈 2번 상품', dol:'돌잡이 예측 당첨', lucky:'행운 추첨'};
+  const WLABEL = {bz0:'버튼 게임 1번 정답', bz1:'버튼 게임 2번 정답', bz2:'버튼 게임 정답', bz3:'버튼 게임 정답', bz4:'버튼 게임 정답', taste:'텔레파시 둘 다 맞힘', hair:'머리카락 퀴즈 선착순', ai:'AI 진짜 은우 찾기 생존', num1:'숫자 퀴즈 1번 상품', num2:'숫자 퀴즈 2번 상품', dol:'돌잡이 예측 당첨', lucky:'행운 추첨'};
   const pick3 = o => ({id:o.id, name:o.name, rel:o.rel||''});
   function recordWins(){
     const set = (k, list)=>{ list = list.filter(o=>o && !isTester(o.name)).map(pick3); if(JSON.stringify(WINS[k]||[]) !== JSON.stringify(list)){ if(list.length) WINS[k] = list; else delete WINS[k]; store.set('dq_wins', WINS); } };
@@ -1857,6 +1861,7 @@ if(isHost){
     if(S.tt){ const b = ttBoth(S); if(b && b.length) set('taste', b); }
     if(S.num) (S.nlog||[]).forEach(L=>set('num'+L.r, L.wins || (L.win ? [L.win] : [])));
     if(S.dol && (S.dwins||[]).length) set('dol', S.dwins);
+    if(S.bzok && S.bg>=0) set('bz'+S.bg, S.bzok.to ? [S.bzok.to] : []);
   }
   // 돌잡이 순서 전이면 pre:true → 하객 폰은 환영 + QR 안내만
   // 돌잡이 투표 중에 다른 순서로 넘어가면 하객 폰은 대기 화면으로 (투표 기록은 사회자 컴퓨터에 남아 돌아오면 이어짐)
@@ -1889,7 +1894,7 @@ if(isHost){
     Object.keys(WINS).forEach(k=>{ if(k===skip || k==='dol' || k==='lucky') return; (WINS[k]||[]).forEach(o=>ids.add(o.id)); });
     (VCH.log||[]).forEach(x=>{ if(x.v==='m' || x.why===WLABEL[skip] || !x.id) return; ids.add(x.id); });
     return [...ids]; };
-  const curKey = () => S.tt ? 'taste' : S.ai ? 'ai' : S.num ? 'num'+(S.nr||1) : S.quiz ? 'hair' : PROGRAM[step]?.go==='buzz' ? 'buzz' : null;
+  const curKey = () => S.tt ? 'taste' : S.ai ? 'ai' : S.num ? 'num'+(S.nr||1) : S.quiz ? 'hair' : PROGRAM[step]?.go==='buzz' ? 'bz'+(S.bg??-1) : null;
   const broadcast = ()=>{ const k = curKey(); S = {...S, won: k ? wonIds(k) : []}; recordWins(); save(); pubState(); render(); };
 
   // ----- 상품권 나눠 주기: 누구에게 무엇을 줬는지 이 컴퓨터에 기록, 남은 장수·금액 계산 -----
@@ -1908,7 +1913,6 @@ if(isHost){
     const out = [], seen = new Set();
     const add = (o, why) => { if(!o || !o.name || isTester(o.name)) return; const key = (o.id||o.name) + '|' + why; if(seen.has(key)) return; seen.add(key); out.push({id:o.id||'', name:o.name, rel:o.rel||'', why}); };
     Object.keys(WLABEL).forEach(k=>(WINS[k]||[]).forEach(o=>add(o, WLABEL[k])));
-    if(S.order && S.order[0] && !S.dol && !S.ai && !S.num){ const to = bzPrizeTo(); if(to) add(to, '버튼 퀴즈 1등'); }
     return out;
   }
   function vGot(c){ return VCH.log.some(x=>x.name===c.name && (c.id ? x.id===c.id : true) && x.why===c.why); }
@@ -2050,6 +2054,7 @@ if(isHost){
     if(fouled(S.round,d.id)) return;
     if(S.quiz && (S.qout||[]).includes(d.id)) return;
     if((S.bout||[]).includes(d.id)) return;   // 버튼 게임에서 틀려서 쉬는 중
+    if(S.bonly && (S.won||[]).includes(String(d.id))) return;   // 명예 정답 뒤 한 번 더: 이미 받은 분은 빼고
     if(S.phase!=='open' || d.round!==S.round || !d.id || S.order.some(o=>o.id===d.id)) return;
     S.order.push({id:String(d.id).slice(0,20), name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t:Date.now()});
     if(S.order.length===1) S.firstAt = Date.now();
@@ -2073,8 +2078,14 @@ if(isHost){
   $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], ...qkeep(), ...bkeep()}; broadcast(); };
   $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), ...bkeep()}; broadcast(); };
   // 틀렸어요: 가장 먼저 누른 분은 이 문제(BGAMES 한 칸) 끝까지 쉬고, 나머지 분들로 바로 다시 (버튼이 다시 켜져요)
+  // 정답: 가장 먼저 누른 분이 맞힘 → 상품권은 그분(이미 받은 분이면 명예 정답, 상품권은 누른 순서대로 다음 분)
+  //  명예 정답(이미 받은 분이 맞힘) → 아직 못 받은 분들끼리 선착순 한 번 더, 그 1등에게 ⭕ 정답을 누르면 상품권
+  $('hRight').onclick = ()=>{ const f = S.order?.[0]; if(!f) return;
+    if(isWon(S, f.id) && !isTester(f.name)){ S = {...S, phase:'open', round:S.round+1, order:[], bonly:true, bhon:{id:f.id, name:f.name}}; broadcast(); return; }
+    const to = bzPrizeTo();
+    S = {...S, phase:'idle', bzok:{id:f.id, name:f.name, rel:f.rel||'', to: to ? {id:to.id, name:to.name, rel:to.rel||''} : null}}; broadcast(); };
   $('hWrong').onclick = ()=>{ const f = S.order?.[0]; if(!f) return;
-    S = {phase:'open', round:S.round+1, order:[], ...qkeep(), bg:S.bg??-1, bout:[...new Set([...(S.bout||[]), f.id])]}; broadcast(); };
+    S = {phase:'open', round:S.round+1, order:[], ...qkeep(), bg:S.bg??-1, bout:[...new Set([...(S.bout||[]), f.id])], bonly:S.bonly, bhon:S.bhon}; broadcast(); };
   let bgOpen = store.get('dq_bgopen') ?? -1;
   function renderBg(){
     const L = $('bgList'); if(!L) return; L.textContent = '';
@@ -2095,7 +2106,8 @@ if(isHost){
     const outs = (S.bout||[]).map(id=>people.get(id)?.name || '').filter(Boolean);
     $('bgNow').textContent = S.bg>=0 && BGAMES[S.bg] ? `· 지금: ${S.bg+1}. ${BGAMES[S.bg].t}` : '';
     $('hOut').hidden = !outs.length; $('hOut').textContent = `이 게임에서 쉬는 사람: ${outs.join(', ')}`;
-    $('hWrong').hidden = !S.order?.[0];
+    $('hJudge').hidden = !S.order?.[0] || !!S.bzok;
+    { const k = S.bzok, o = $('hOk'); o.hidden = !k && !S.bonly; if(!k && S.bonly) o.textContent = `👑 ${S.bhon?.name||''}님 명예 정답! 아직 못 받은 분들끼리 한 번 더 선착순 → 1등이 나오면 ⭕ 정답을 눌러 상품권`; if(k) o.textContent = `⭕ ${k.name}님 정답! ` + (k.to ? (k.to.id===k.id ? `🎁 2만원 상품권` : `(명예 정답) 🎁 상품권은 ${k.to.name}님께`) : '(명예 정답 · 상품권은 없어요)') + ' · 다음은 아래에서 다음 문제 칸을 눌러요'; }
   }
 
   // 사진 퀴즈 (한 장씩)
@@ -2334,7 +2346,7 @@ if(isHost){
     if(S.phase==='open'){ S = {...S, phase:'idle', round:S.round+1, nlock:true}; broadcast(); return; }
     if(S.nlock){
       const rk = numRank(S), w = rk[0], pz = NUM.q[S.nr-1].prize || [5];
-      const wins = rk.filter(o=>!isWon(S, o.id)).slice(0, pz.length).map((o,i)=>({id:o.id, name:o.name, rel:o.rel, v:o.v, d:o.d, p:pz[i]}));
+      const wins = rk.filter(o=>!isWon(S, o.id) && !isTester(o.name)).slice(0, pz.length).map((o,i)=>({id:o.id, name:o.name, rel:o.rel, v:o.v, d:o.d, p:pz[i]}));
       S = {...S, nlock:false, nrev:true, nlog:[...(S.nlog||[]), {r:S.nr, n:rk.length, win: w ? {id:w.id, name:w.name, rel:w.rel, v:w.v, d:w.d} : null, wins}]};
       broadcast(); return;
     }
@@ -2406,7 +2418,7 @@ if(isHost){
     };
     const mk = (name, cls, tag)=>{ const d=document.createElement('span'); d.className='pc'+(cls?' '+cls:''); if(tag){ const i=document.createElement('i'); i.textContent=tag; d.append(i); } d.append(name); return d; };
     if(!r){ Sd.style.gridTemplateColumns = '1fr'; col('alive', `입장한 하객 ${all.size}명`, [...all.values()], p=>mk(p.name)); return; }
-    const order = S.nrev ? [...rk, ...sent.filter(o=>isTester(o.name))] : sent.sort((a,b)=>a.v-b.v);
+    const order = S.nrev ? rk : sent.sort((a,b)=>a.v-b.v);
     Sd.style.gridTemplateColumns = `${order.length+4}fr ${notSent.length+4}fr`;
     col('alive', S.nrev ? `순위 (${rk.length}명)` : `낸 사람 ${sent.length}명`, order,
         o=>{ const i = rk.indexOf(o), W = S.nrev ? ((log.find(x=>x.r===r)||{}).wins||[]) : [], g = W.find(x=>x.id===o.id); return mk(`${o.name} ${numFmt(o.v)}`, (g ? 'win' : '') + (isWon(S, o.id) ? ' won' : ''), S.nrev ? (i>=0 ? `${i+1}등` + (g ? ` 🎁${g.p}만` : '') : '테스트') : ''); });
@@ -2579,24 +2591,24 @@ if(isHost){
   const bzPrizeTo = () => (S.order||[]).find(o=>!isTester(o.name) && !isWon(S, o.id) && !(S.bout||[]).includes(o.id)) || null;
   function renderBzSide(){
     if($('bzOv').hidden) return;
-    const ord = S.order||[], out = S.bout||[], ids = new Set(ord.map(o=>o.id)), wc = id => isWon(S, id) ? ' won' : '';
+    const ord = (S.order||[]).slice(0,1), out = S.bout||[], ids = new Set(ord.map(o=>o.id)), wc = id => isWon(S, id) ? ' won' : '';   // 누른 순서는 숨기고 1등만
     const rest = [...people.values()].filter(x=>!ids.has(x.id) && !out.includes(x.id));
     playerSide($('bzSide'), [
-      {t:`누른 순서 ${ord.length}명`, list: ord.map((o,i)=>({p:o, tag:String(i+1), cls:(i===0 ? 'press' : '') + wc(o.id), em: isWon(S, o.id) ? '받음' : ''}))},
+      {t: ord.length ? '1등' : '1등 · 아직 없어요', list: ord.map((o,i)=>({p:o, tag:'1', cls:(i===0 ? 'press' : '') + wc(o.id), em: isWon(S, o.id) ? '받음' : ''}))},
       {t:`쉬는 중 ${out.length}명`, cls:'out', list: out.map(id=>people.get(id)).filter(Boolean).map(x=>({p:x, cls:wc(x.id).trim()}))},
       {t:`기다리는 중 ${rest.length}명`, cls:'out', list: rest.map(x=>({p:x, cls:(S.phase==='open' ? '' : 'nop') + wc(x.id)}))}]);
     const g = S.bg>=0 && BGAMES[S.bg];
     $('bzH').textContent = g ? `버튼 게임 · ${BGAMES.filter((x,j)=>!x.hide && j<=S.bg).length}번 ${g.t}` : '버튼 게임';
-    $('bzWho').textContent = (g ? g.t + ' · ' : '') + (S.phase==='open' ? (ord.length ? '정답자 등장!' : '버튼 켜짐 · 누르기를 기다리는 중') : '대기 중');
+    $('bzWho').textContent = (g ? g.t + ' · ' : '') + (S.bzok ? `⭕ 정답! ${S.bzok.name}님` : S.phase==='open' ? (ord.length ? '정답자 등장!' : '버튼 켜짐 · 누르기를 기다리는 중') : '대기 중');
     const f = ord[0], pz = $('bzPrize');
-    pz.hidden = !(f && isWon(S, f.id));
-    if(!pz.hidden){ const to = bzPrizeTo(); pz.textContent = `👑 ${f.name}님은 이미 상품권을 받으셨어요 · 맞히면 명예 정답! 🎁 상품권은 ` + (to ? `누른 순서대로 다음 분 ${to.name}님께` : '아직 못 받은 분이 누를 때까지 기다려요'); }
+    pz.hidden = !(f && isWon(S, f.id)) || !!S.bzok;
+    if(!pz.hidden) pz.textContent = `👑 ${f.name}님은 이미 상품권을 받으셨어요 · 맞히면 명예 정답! ⭕ 정답을 누르면 아직 못 받은 분들끼리 한 번 더 선착순`;
   }
   function render(){
     const first = S.order[0];
     renderBzSide();
     renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderTasteHost(); renderVch(); renderBg();
-    $('hPhase').textContent = S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
+    $('hPhase').textContent = S.bzok ? '⭕ 정답!' : S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = first ? first.name : '-';
     $('hRel').textContent = first ? `은우의 ${first.rel}` + (isWon(S, first.id) ? ' · 이미 상품권 받은 분' : '') : (S.phase==='open'?'하객 버튼이 켜져 있어요':'시작 버튼을 누르면 하객 버튼이 켜져요');
@@ -3001,7 +3013,14 @@ else {
     btn.classList.remove('win','foul','off'); stage.classList.remove('live'); btn.disabled=false;
     btn.textContent='정답!';
     const nextRound = S.phase==='open' ? S.round+1 : S.round;
-    if((S.bout||[]).includes(myId) && !(first && first.id===myId)){
+    if(S.bzok){ const k = S.bzok; btn.classList.add('off'); btn.disabled = true;
+      if(k.to && k.to.id===myId){ btn.classList.remove('off'); btn.classList.add('win'); btn.textContent='정답!'; st.textContent = k.id===myId ? '정답이에요! 🎉' : `${k.name}님이 명예 정답! 상품권은 나에게 🎉`; sub.textContent='🎁 상품권 2만원 · 사회자에게 손을 들어 주세요'; }
+      else if(k.id===myId){ btn.classList.add('win'); btn.textContent='정답!'; st.textContent='명예 정답! 👑'; sub.textContent = k.to ? `상품권은 다음으로 누른 ${k.to.name}님께 가요` : '상품권은 이미 받으셨어요'; }
+      else { st.textContent = `⭕ ${k.name}님 정답!`; sub.textContent = '다음 문제를 기다려 주세요'; }
+    } else if(S.bonly && isWon(S, myId) && !(first && first.id===myId)){
+      btn.classList.add('off'); btn.disabled = true; btn.textContent = '응원';
+      st.textContent = S.bhon?.id===myId ? '명예 정답! 👑' : `👑 ${S.bhon?.name||''}님 명예 정답!`; sub.textContent = '아직 상품권 못 받은 분들끼리 한 번 더 선착순이에요';
+    } else if((S.bout||[]).includes(myId) && !(first && first.id===myId)){
       btn.classList.add('foul'); btn.textContent='쉬는 중'; btn.disabled=true; st.textContent='이번 문제는 쉬어요 😅';
       sub.textContent='틀려서 이 문제는 쉬어요. 다음 문제에서 다시 도전!';
     } else if(foulRound===nextRound && (S.phase!=='open' || first)){
@@ -3018,12 +3037,12 @@ else {
     } else if(first){
       btn.classList.add('off');
       if(myRank===0){ btn.classList.add('win'); btn.textContent='1등!'; st.textContent='내가 제일 빨랐어요! 정답을 말해주세요'; sub.textContent = isWon(S, myId) ? '이미 상품권을 받으셔서 맞히면 명예 정답이에요!' : ''; }
-      else if(isWon(S, first.id) && myRank>0 && !isWon(S, myId) && (S.order||[]).slice(0, myRank).every(o=>isWon(S, o.id) || isTester(o.name) || (S.bout||[]).includes(o.id))){ st.textContent=`${first.name}님이 가장 먼저 눌렀어요`; sub.textContent = `${first.name}님은 명예 정답자! 맞히면 상품권은 ${myRank+1}번째로 누른 내 차례예요 🎁`; }
+      else if(isWon(S, first.id) && myRank>0 && !isWon(S, myId) && (S.order||[]).slice(0, myRank).every(o=>isWon(S, o.id) || isTester(o.name) || (S.bout||[]).includes(o.id))){ st.textContent=`${first.name}님이 가장 먼저 눌렀어요`; sub.textContent = `${first.name}님은 명예 정답자! 맞히면 못 받은 분들끼리 한 번 더 해요 🎁`; }
       else { st.textContent=`${first.name}님이 가장 먼저 눌렀어요`; sub.textContent = myRank>0 ? `나는 ${myRank+1}번째로 눌렀어요` : `은우의 ${first.rel}`; }
     } else if(pressedRound===S.round){
       btn.classList.add('off'); st.textContent='눌렀어요! 결과를 기다리는 중…'; sub.textContent='';
     } else {
-      btn.disabled=false; stage.classList.add('live'); st.textContent='지금 누르세요!'; sub.textContent='정답을 알면 가장 먼저 꾹!';
+      btn.disabled=false; stage.classList.add('live'); st.textContent='지금 누르세요!'; sub.textContent = S.bonly ? `${S.bhon?.name||''}님 명예 정답! 한 번 더, 먼저 누르면 상품권 🎁` : '정답을 알면 가장 먼저 꾹!';
     }
   }
 
