@@ -1180,7 +1180,7 @@ const FAMILY = {
   '이라엘':'사촌 형', '이하엘':'사촌 누나', '서은아':'사촌 누나',
   '권익재':'외할아버지', '김미희':'외할머니',
   '권유미':'큰이모', '김주환':'큰이모부',
-  '권혜영':'작은이모', '민경배':'작은이모부',
+  '권혜영':'작은이모',
   '권요한':'외삼촌', '최현지':'외숙모',
   '김은채':'외사촌'
 };
@@ -1334,7 +1334,10 @@ const aiOver = S => S.ai && S.arev && S.ar >= AI.q.length;
 // 받침 있으면 '이에요', 없으면 '예요'
 const iEyo = n => { const c = n.charCodeAt(n.length-1); return n + ((c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28) ? '이에요' : '예요'); };
 // 이름을 '테스트'로 들어오면 탈락·쉬기 없이 계속 누를 수 있음
-const isTester = n => String(n||'').replace(/\s+/g,'')==='테스트';
+// 사회자(민경배)는 참가자 · 인원 · 상품권에서 모두 뺌 (리허설로 들어와도 세지 않음)
+const HOST_NAMES = ['민경배'];
+const isHostName = n => HOST_NAMES.includes(String(n||'').replace(/\s+/g,''));
+const isTester = n => String(n||'').replace(/\s+/g,'')==='테스트' || isHostName(n);
 // 돌잡이 예측 투표: 하객이 폰으로 물건을 고르면, 누가 어디 골랐는지 얼굴과 이름으로 모두에게 실시간 표시
 const DOL = [
   {k:'pen',   e:'✏️', t:'연필',   m:'공부'},
@@ -1447,7 +1450,7 @@ const PROGRAM = [
    say:['오늘 은우의 첫 생일에 와 주셔서 진심으로 감사합니다.','잠시 후 은우의 첫 돌잔치를 시작하겠습니다. 편하게 자리에 앉아 조금만 기다려 주세요!'],
    tips:['식사는 행사가 모두 끝난 뒤에 해요','휴대폰 입장(링크)은 돌잡이 준비 때 해요']},
   {k:'start', min:1, t:'개식 선언', d:'사회자 인사',
-   say:['지금부터 사랑하는 은우의 첫 돌잔치를 시작하겠습니다.','오늘 사회를 맡은 OOO입니다. 행사는 30분 정도 진행되고, 끝난 뒤에 맛있는 식사가 준비되어 있습니다.','그럼 큰 박수로 시작해 볼까요?'],
+   say:['지금부터 사랑하는 은우의 첫 돌잔치를 시작하겠습니다.','오늘 사회를 맡은 은우 이모부 민경배입니다. 행사는 30분 정도 진행되고, 끝난 뒤에 맛있는 식사가 준비되어 있습니다.','그럼 큰 박수로 시작해 볼까요?'],
    tips:['마이크 소리 확인','하객분들 자리에 앉으셨는지 확인']},
   {k:'enter', min:1, t:'은우 입장', d:'박수로 맞이하기',
    say:['오늘의 주인공, 은우가 입장합니다!','큰 박수와 환호로 맞이해 주세요!'],
@@ -1927,7 +1930,7 @@ if(isHost){
     ['qSide','aSide','nSide'].forEach(id=>{ const el = $(id); if(el) new MutationObserver(()=>deco(el)).observe(el, {childList:true}); }); }
   { let sig = ''; setInterval(()=>{ const n = [...people.values()].map(x=>x.id + (onlineOf(x.id) ? 1 : 0)).join(); if(n===sig) return; sig = n; if(typeof render==='function') render(); if(typeof renderStepSide==='function') renderStepSide(); }, 5000); }
   const saved = store.get('dq_people') || [];
-  saved.forEach(p=>people.set(p.id,p));
+  saved.filter(p=>!isHostName(p.name)).forEach(p=>people.set(p.id,p));
 
   const save = ()=>{ store.set('dq_host',S); };
   // 게임에서 선물 받을 사람을 이 컴퓨터에 모아 둠 → '경품 추첨' 화면에 한꺼번에 (같은 게임을 다시 하면 바뀜)
@@ -2107,6 +2110,7 @@ if(isHost){
   const F = store.get('dq_fouls') || {};
   const fouled = (r,id) => (F[r]||[]).some(o=>o.id===id);
   handlers[T.buzz] = d=>{
+    if(isHostName(d.name)) return;   // 사회자 휴대폰은 게임에 안 셈
     if(d.vote){   // 돌잡이 예측: 물건 고르기 (마감 전까지 바꿀 수 있음)
       if(!S.dol || S.phase!=='open' || d.round!==S.round || !d.id) return;
       const id = String(d.id).slice(0,20), k = String(d.vote);
@@ -2156,8 +2160,8 @@ if(isHost){
   handlers[T.hello] = d=>{
     if(!d.id) return;
     { const nk = String(d.name||'').replace(/\s+/g,''); if(nk) [...people.values()].forEach(p=>{ if(p.id!==String(d.id) && String(p.name).replace(/\s+/g,'')===nk) people.delete(p.id); }); }
-    people.set(d.id,{id:String(d.id).slice(0,20),name:String(d.name||'').slice(0,12),rel:String(d.rel||'').slice(0,12),seen:Date.now()});
-    store.set('dq_people',[...people.values()]);
+    if(!isHostName(d.name)){ people.set(d.id,{id:String(d.id).slice(0,20),name:String(d.name||'').slice(0,12),rel:String(d.rel||'').slice(0,12),seen:Date.now()});
+    store.set('dq_people',[...people.values()]); }
     renderPeople(); if(typeof renderStepSide==='function') renderStepSide();
     // 새로 들어왔거나 다시 연결한 하객에게 지금 화면을 바로 보내 줌
     // (무료 공개 서버는 마지막 상태를 보관해 주지 않을 때가 있어서 retain만 믿지 않음)
