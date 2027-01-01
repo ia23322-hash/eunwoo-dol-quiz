@@ -799,7 +799,7 @@ body.host .phase.open{color:#4fd39a}
 .prog ol.sub{margin:5px 0 2px 16px;padding-left:8px;border-left:2px solid #f1dfc4;gap:4px}
 .prog ol.sub li button{padding:5px 9px;font-size:15px}
 .prog ol.sub li button i{width:22px;height:22px;font-size:13px;line-height:22px}
-.prog ol.sub li button small{font-size:11px}
+.prog ol.sub li button small{display:none}
 @media(max-width:900px){ .prog li.grp{display:flex;gap:6px;align-items:center} .prog ol.sub{flex-direction:row;margin:0;border-left:0;padding:0} .prog li.grp>button em{margin-left:6px} }
 @media(min-width:901px){ .prog li.grp.open{flex:5.2 1 0;max-height:none;display:flex;flex-direction:column} .prog li.grp.open>button{flex:1 1 0;min-height:0;max-height:62px} .prog li.grp.open ol.sub{flex:4 1 0;min-height:0;display:flex;flex-direction:column;margin:4px 0 0 14px} .prog ol.sub li{flex:1 1 0;min-height:0;max-height:50px} }
 body.host .prog li.grp>button em{color:var(--dt2)}
@@ -1213,7 +1213,7 @@ const AI_N = AI.q.filter(q=>!q.practice).length;
 // ans: 정답. 사이트는 누구나 볼 수 있어서 글자를 살짝 섞어 저장해요 → 사회자 화면에서만 풀어서 보여 줘요. 비어 있으면 ''.
 const BGAMES = [
   {t:'은우 이름 뜻 (객관식)', d:'🎁 2만원 1장 · 보기를 하나씩 듣다가 진짜다 싶으면 꾹!',
-   how:['사회자가 보기를 1번부터 하나씩 말로 읽어요 (한자는 화면에 안 띄워요)','진짜라고 생각하면 바로 「정답!」을 누르고 크게 말하기','틀리면 이 문제만 쉬어요 → 「❌ 틀렸어요」를 누르면 나머지 분들로 계속 (다음 문제에서는 다시 참여)'],
+   how:['사회자가 버튼을 먼저 열고, 보기를 1번부터 하나씩 말로 읽어요 (한자는 화면에 안 띄워요)','진짜라고 생각하면 바로 「정답!」을 누르고 크게 말하기','틀리면 이 문제만 쉬어요 → 「❌ 틀렸어요」를 누르면 나머지 분들로 계속 (다음 문제에서는 다시 참여)'],
    opts:['1번 · 은혜 은, 집 우 — 하나님의 은혜가 가득한 집 같은 아이','2번 · 은혜 은, 비 우 — 하나님의 은혜를 비처럼 듬뿍 받는 아이','3번 · 은혜 은, 벗 우 — 하나님의 은혜를 나누는 좋은 친구 같은 아이','4번 · 은혜 은, 도울 우 — 하나님의 은혜 안에서 자라며 도우심을 받는 아이','5번 · 은혜 은, 깃 우 — 하나님의 은혜로 날개를 펴고 날아오르는 아이'],
    ans:'==AtdyOhVyOIUq46bC76gQYnsz6isDrmsT4jrDCspuOvduOkeyOIcSI7QeJ7IWJ7gwJmtDYnsDCmdyOmLuOmCuOmV2OIUCo4gkCkleOKwqJ7gQ6isDrmsT4jr/CuayOhPuOIskSqBaOKA2J7gwJmtDYnsDytCDCiyuON'},
   {t:'은우의 태명', d:'🎁 2만원 1장 · 문제를 듣고 먼저 누른 분이 태명을 말하기',
@@ -1445,8 +1445,8 @@ const PROGRAM = [
    say:['다음은 은우와 텔레파시! 은우가 무엇을 골랐을지 맞혀 보세요. 문제는 두 개예요. 앞 게임에서 상품권 받으신 분도 같이 참여해 주세요!','첫 번째, 은우는 엄마와 아빠 중 누구에게 갔을까요? 휴대폰에서 번호를 눌러 주세요. 마감 전까지는 바꿀 수 있어요.','두 번째, 은우는 어떤 장난감을 골랐을까요? 두 문제 다 맞히신 분께 상품권을 드려요!'],
    tips:['이미 상품권 받은 분은 얼굴이 *흑백* · 참여는 똑같이 하고 {o:상품권은 안 받아요}','둘 다 맞힌 분이 없으면 상품 없이 다음 게임으로']},
   {k:'buzz', min:4, t:'버튼 게임', d:'2문제 · 이름 뜻 · 태명 · 🎁 문제마다 2만원', go:'buzz',
-   say:['이번엔 버튼 게임! 문제는 두 개, 맞히시면 문제마다 2만원 상품권입니다!','1번 문제는 은우 이름 뜻! 제가 보기를 1번부터 하나씩 읽어 드릴게요. 진짜 뜻이다 싶으면 휴대폰의 \'정답!\' 버튼을 가장 먼저 누르고 크게 말해 주세요.','기회는 문제마다 딱 한 번! 틀리면 그 문제는 쉬고, 다음 문제에서 다시 도전하실 수 있어요.','2번 문제! 은우가 엄마 배 속에 있을 때 불렀던 태명은 무엇일까요?'],
-   tips:['🎁 문제마다 *2만원 상품권 1장* (1번 이름 뜻 · 2번 태명)','오른쪽 칸에서 *1번 → 2번* 순서로 눌러 문제를 바꿔요 · 바꾸면 쉬던 분도 다시 참여','정답은 오른쪽 칸을 눌러서 보기 (사회자만)']},
+   say:['이번엔 버튼 게임! 문제는 두 개, 맞히시면 문제마다 2만원 상품권입니다!','1번 문제는 은우 이름 뜻! 버튼을 먼저 열어 둘게요. 제가 보기를 1번부터 하나씩 읽어 드릴 테니, 듣다가 진짜 뜻이다 싶으면 바로 휴대폰의 \'정답!\' 버튼을 가장 먼저 누르고 크게 말해 주세요.','기회는 문제마다 딱 한 번! 틀리면 그 문제는 쉬고, 다음 문제에서 다시 도전하실 수 있어요.','2번 문제! 은우가 엄마 배 속에 있을 때 불렀던 태명은 무엇일까요?'],
+   tips:['🎁 문제마다 *2만원 상품권 1장* (1번 이름 뜻 · 2번 태명)','1번 객관식은 *버튼을 먼저 열고* 보기를 읽어요 · 2번은 문제를 읽고 버튼 열기','정답은 오른쪽 칸을 눌러서 보기 (사회자만)']},
   {k:'ai', hide:true, min:2, t:'AI 진짜 은우 찾기', d:`${AI_N}문제 · 끝까지 살아남기`, go:'ai',
    say:['다음은 \'AI 시대, 진짜 은우를 찾아라!\' 사진 속 여러 은우 중 진짜 은우는 딱 한 명! 나머지는 AI가 만든 가짜예요.','10초 안에 휴대폰에서 진짜 은우 번호를 골라 주세요. 틀리거나 안 고르면 탈락입니다.',`${AI_N}문제 끝까지 살아남은 분들께 선물을 드립니다! 먼저 연습문제 하나 해 볼게요.`],
    tips:['🎁 끝까지 살아남은 분 *2만원*씩 (이미 받은 분은 흑백 · 제외)','2만원 12장 = 버튼 게임 2 + AI 5 + 숫자 5 → AI는 *5명*까지 (넘으면 숫자 퀴즈 몫이 모자라요)']},
@@ -2674,7 +2674,7 @@ if(isHost){
     $('hPhase').textContent = S.bzok ? '⭕ 정답!' : S.phase==='open' ? (first ? '가장 먼저 누른 분' : '버튼 열림 · 누르기를 기다리는 중') : '대기';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = S.bzok ? S.bzok.name : first ? first.name : S.phase==='open' ? '진행 중' : '준비';
-    $('hRel').textContent = first ? `은우의 ${first.rel}` + (isWon(S, first.id) ? ' · 이미 상품권 받은 분' : '') : (S.phase==='open'?'누가 누르면 이름이 뜨고 정답 · 오답을 누를 수 있어요':'문제를 읽고 시작하기를 눌러 주세요');
+    $('hRel').textContent = first ? `은우의 ${first.rel}` + (isWon(S, first.id) ? ' · 이미 상품권 받은 분' : '') : (BGAMES[S.bg]?.opts ? (S.phase==='open'?'보기를 1번부터 하나씩 읽어 주세요 · 누가 누르면 이름이 떠요':'먼저 시작하기로 버튼을 열고, 보기를 1번부터 읽어 주세요') : (S.phase==='open'?'누가 누르면 이름이 뜨고 정답 · 오답을 누를 수 있어요':'문제를 읽고 시작하기를 눌러 주세요'));
     $('hRound').textContent = '';
     const ol = $('hOrder'); ol.textContent='';
     if(!S.order.length){ const li=document.createElement('li'); li.append(span('아직 아무도 누르지 않았어요'),span('')); ol.append(li); }
@@ -3113,7 +3113,7 @@ else {
     } else if(pressedRound===S.round){
       btn.classList.add('off'); st.textContent='눌렀어요! 결과를 기다리는 중…'; sub.textContent='';
     } else {
-      btn.disabled=false; stage.classList.add('live'); st.textContent='지금 누르세요!'; sub.textContent = S.bonly ? `${S.bhon?.name||''}님 명예 정답! 한 번 더, 먼저 누르면 상품권 🎁` : '정답을 알면 가장 먼저 꾹!';
+      btn.disabled=false; stage.classList.add('live'); st.textContent='지금 누르세요!'; sub.textContent = S.bonly ? `${S.bhon?.name||''}님 명예 정답! 한 번 더, 먼저 누르면 상품권 🎁` : BGAMES[S.bg]?.opts ? '보기를 잘 듣다가 진짜다 싶으면 꾹!' : '정답을 알면 가장 먼저 꾹!';
     }
   }
 
