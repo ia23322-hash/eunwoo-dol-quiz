@@ -195,6 +195,24 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .joinbox .card input{text-align:center}
 .joinbox .chips{justify-content:center}
 .joinbox .hello,.joinbox .err{text-align:center}
+/* 입장 화면: 짧은 화면(카톡 안 브라우저)에서도 모자부터 책까지 사진이 다 보이게 */
+.hero{--w:min(100vw,560px);--hf:calc(var(--w) * 1.4);--cut:max(0px,calc(var(--hf) * .25 - 72px));width:var(--w);margin:0 auto;height:calc(var(--hf) * .955 - var(--cut));min-height:0;max-height:none;background-size:var(--w) auto;background-position:center calc(-1 * var(--cut))}
+.hero::after{background:linear-gradient(180deg,rgba(30,14,6,.72) 0,rgba(30,14,6,.3) 70px,rgba(0,0,0,0) 100px)}
+.hero .ttl{top:10px}
+.hero .ttl p{display:none}
+.hero h1{font-size:clamp(28px,8vw,40px);margin:4px 0 0}
+.joinbox{padding-top:12px;padding-bottom:44px}
+.joinbox .hello{justify-content:center;text-align:center;margin-top:8px;padding:8px 12px;font-size:16px}
+.joinbox .btn{margin-top:12px}
+body:has(#vJoin:not([hidden])) .conn{top:10px;bottom:auto}
+body:has(#vJoin:not([hidden])) .conn.on{display:none}
+.joinbox .card label{margin:0 0 4px}
+.joinbox .err:empty{display:none}
+.joinbox .err{min-height:0}
+.joinbox .hello{padding:6px 12px;font-size:15px}
+.joinbox .hello b{font-size:18px}
+.joinbox .btn{padding:13px;margin-top:12px}
+@media (max-height:600px){ .joinbox .card>label[for=name]{display:none} .joinbox{padding-top:8px} }
 .hello{display:flex;align-items:center;gap:10px;margin-top:14px;padding:14px 16px;border-radius:14px;background:#fff1e9;color:#7a3420;font-size:17px}
 .hello b{font-family:Jua,system-ui,sans-serif;font-weight:400;font-size:20px;color:var(--main2)}
 /* 사진 퀴즈 (사회자 화면) */
