@@ -415,6 +415,22 @@ body.host .sbcl button.g{background:var(--d2);color:var(--dt)}
   body.host #bzOv .row2{margin-top:10px}
   body.host #bzOv .row2 .btn,body.host #bzOv #hWrong{padding:12px}
   body.host #bzOv .hjudge{margin-top:10px}
+  body.host #bzOv #bzWho{display:none}
+  body.host #bzOv .bgcard,body.host #bzOv [hidden]{display:none!important}
+  body.host #bzOv .bzgo{margin-top:12px;padding:16px;font-size:22px}
+  body.host #bzOv .hjudge .btn{padding:18px 10px;font-size:22px}
+  body.host #bzOv #hReset{display:block;margin:12px auto 0}
+  .bztabs{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+  .bztabs button{flex:1;max-width:220px;border:2px solid var(--dl,#ddd);background:var(--d1,#fff);color:inherit;border-radius:14px;padding:8px 10px;font:400 17px/1.3 Jua,system-ui,sans-serif;cursor:pointer}
+  .bztabs button small{display:block;font:400 12px/1.3 system-ui,sans-serif;opacity:.7}
+  .bztabs button.on{border-color:#f08a24;background:#3a2a1c;color:#ffcf9f}
+  .bztabs button.done{opacity:.6}
+  body.host #bzOv .bzq{margin-top:12px;text-align:left;padding:16px 20px}
+  .bzq h4{margin:0 0 8px;font:400 22px/1.3 Jua,system-ui,sans-serif}
+  .bzq ol{margin:0;padding-left:0;list-style:none;font-size:18px;line-height:1.55}
+  .bzq ol li{padding:3px 0;border-bottom:1px solid var(--dl,#eee)}
+  .bzq .ans{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:10px;background:#2fae7a;color:#fff;font-weight:700}
+  .bzq .ans b{font:400 13px/1 Jua,system-ui,sans-serif;opacity:.85;margin-right:6px}
   body.host #bzOv .hjudge[hidden],body.host #bzOv .bzorder[hidden]{display:none}
   .bzok{margin:10px 0;padding:12px 16px;border-radius:14px;background:#1f4d3a;color:#c8f5dc;font:400 20px/1.4 Jua,system-ui,sans-serif;text-align:center}
   .bzok[hidden]{display:none}
@@ -464,6 +480,17 @@ body.host .sbcl button.g{background:var(--d2);color:var(--dt)}
 .nform .btn{margin-top:6px}
 .gnum .status{margin-top:16px;font-size:20px;min-height:0;text-align:center}
 .gnum .small{text-align:center}
+.ntop{list-style:none;margin:14px 0 0;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 4px 0 #f1dfc4}
+.ntop[hidden]{display:none}
+.ntop li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed #eadbc6;font-size:16px}
+.ntop li:last-child{border-bottom:0}
+.ntop li i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#f6efe4;font:400 15px/1 Jua,system-ui,sans-serif;font-style:normal;color:#8a7864}
+.ntop li:nth-child(2) i{background:#ffcf4a;color:#7a5a00}
+.ntop li b{font-weight:700}
+.ntop li span{margin-left:auto;color:#8a7864;font-size:14px;text-align:right}
+.ntop li.me{background:#fff1e9;border-radius:10px}
+.ntop li.gap{justify-content:center;color:#b0a090;border:0;padding:0}
+.ntop .h{display:block;font:400 15px/1.3 Jua,system-ui,sans-serif;color:#8a7864;margin:0 0 4px;border:0}
 /* 돌잡이 예측 투표 */
 .gdol[hidden],.dolov-msg[hidden]{display:none}
 .gdol h3{font-family:Jua,system-ui,sans-serif;font-weight:400;text-align:center;font-size:21px;margin:4px 0 4px}
@@ -827,6 +854,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
     <form class="nform" id="gnForm" hidden autocomplete="off"><div class="nrow"><input id="gnIn" inputmode="numeric" enterkeyhint="done" placeholder="숫자 입력" aria-label="내 답"><span id="gnUnit"></span></div><div class="nko" id="gnKo"></div><button class="btn green" id="gnGo" type="submit">제출</button></form>
     <div class="status" id="gnStatus"></div>
     <div class="small" id="gnSub"></div>
+    <ol class="ntop" id="gnTop" hidden></ol>
   </div>
   <div class="gdol" id="gGift" hidden><h3>오늘의 선물 주인공 🎁</h3>
     <div class="status" id="gfStatus"></div>
@@ -946,6 +974,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
 <!-- 사진 퀴즈 화면 (사회자) -->
 <div class="qov game bzov" id="bzOv" hidden>
   <h2 id="bzH">버튼 게임</h2>
+  <div class="bztabs" id="bzTabs"></div>
   <p class="qsub" id="bzWho"></p>
   <div class="bzstage" id="bzStage">
       <div class="card winner">
@@ -953,19 +982,19 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
         <div class="who" id="hWho">-</div>
         <div class="rel" id="hRel">시작 버튼을 누르면 하객 버튼이 켜져요</div>
       </div>
-      <div class="card bgcard">
+      <div class="card bzq" id="bzQ"></div>
+      <div class="card bgcard" hidden>
         <div class="jua" style="font-size:20px">진행 · 보기 · 정답 (사회자만) <span class="small" id="bgNow"></span></div>
         <p class="small" style="text-align:left;margin:4px 0 8px">칸을 누르면 설명이 펼쳐지고, 그 칸이 '지금 문제'가 돼요. 틀려서 쉬던 분은 문제를 바꾸면 다시 참여해요.</p>
         <div id="bgList"></div>
       </div>
   </div>
-      <div class="row2">
-        <button class="btn green" id="hStart">시작</button>
-        <button class="btn gray" id="hReset">리셋</button>
-      </div>
+      <button class="btn green bzgo" id="hStart">▶ 시작 · 하객 버튼 켜기</button>
+      <button class="btn green bzgo" id="hNextQ" hidden>다음 문제 ▶</button>
       <div class="row2 hjudge" id="hJudge" hidden><button class="btn green" id="hRight">⭕ 정답!</button><button class="btn" id="hWrong">❌ 오답 · 이 문제만 쉬기</button></div>
       <div class="bzok" id="hOk" hidden></div>
       <div class="small" id="hOut" style="text-align:left;margin:-4px 0 12px" hidden></div>
+      <button class="dexit" id="hReset" hidden>처음부터 다시 (누른 기록 지우기)</button>
   <div class="small bzprize" id="bzPrize" hidden></div>
       <div class="card bzorder" hidden>
         <div class="jua" style="font-size:20px">누른 순서 <span class="small" id="hRound"></span></div>
@@ -1200,7 +1229,7 @@ const unmix = t => { try{ return decodeURIComponent(escape(atob(String(t).split(
 const NUM = {
   q: [
     {q:'은우가 오늘까지 쓴 기저귀는 모두 몇 장일까요?', short:'몇 장?', unit:'장', ans:'==AO3gzM', prize:[2,2]},
-    {q:'은우가 태어났을 때 몸무게는 몇 kg일까요?', short:'몸무게?', unit:'kg', dec:2, ans:'==AN14yM', prize:[2,2,2]}   // dec: 소수점 자리 (3.54kg)
+    {q:'은우가 태어났을 때 몸무게는 몇 kg일까요? (소수점 둘째 자리까지)', short:'몸무게?', unit:'kg', dec:2, ans:'==AN14yM', prize:[2,2,2]}   // dec: 소수점 자리 (3.54kg)
   ]
 };
 // 정답은 사이트 글자에 바로 보이지 않게 섞어 두고(ans), 여기서 풀어서 answer로 씀
@@ -2104,10 +2133,24 @@ if(isHost){
         w.append(d); }
       L.append(w); });
     const outs = (S.bout||[]).map(id=>people.get(id)?.name || '').filter(Boolean);
+    { const T = $('bzTabs'); T.textContent = ''; const vis = BGAMES.map((g,i)=>[g,i]).filter(([g])=>!g.hide);
+      vis.forEach(([g,i],n)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = (S.bg===i ? 'on' : '') + ((WINS['bz'+i]||[]).length && S.bg!==i ? ' done' : '');
+        b.append(`${n+1}번 · ${g.t.replace(/\s*\(.*\)$/,'')}`); const sm = document.createElement('small'); sm.textContent = (WINS['bz'+i]||[]).length ? `정답 ${(WINS['bz'+i]||[]).map(o=>o.name).join(', ')}` : (S.bg===i ? '지금 문제' : '누르면 이 문제로'); b.append(sm);
+        b.onclick = ()=>{ if(S.bg===i) return; bgOpen = i; store.set('dq_bgopen', i); S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:i, bout:[]}; broadcast(); };
+        T.append(b); });
+      const Q = $('bzQ'); Q.textContent = ''; const g = S.bg>=0 ? BGAMES[S.bg] : null;
+      if(g){ const h = document.createElement('h4'); h.textContent = g.t; Q.append(h);
+        if(g.opts){ const ol = document.createElement('ol'); g.opts.forEach(x=>{ const li = document.createElement('li'); li.textContent = x; ol.append(li); }); Q.append(ol); }
+        const a = document.createElement('div'); a.className = 'ans'; const ab = document.createElement('b'); ab.textContent = '정답 · 사회자만'; a.append(ab, g.ans ? unmix(g.ans) : '비어 있어요'); Q.append(a); }
+      const first = S.order?.[0], nx = vis.find(([x,i])=>i>S.bg);
+      $('hStart').hidden = !!first || !!S.bzok || S.phase==='open';
+      $('hReset').hidden = !(S.phase==='open' || first) || !!S.bzok;
+      $('hNextQ').hidden = !S.bzok; $('hNextQ').textContent = nx ? `다음 문제 ▶ ${vis.indexOf(nx)+1}번 ${nx[0].t.replace(/\s*\(.*\)$/,'')}` : '끝! 왼쪽 메뉴에서 다음 순서로'; $('hNextQ').disabled = !nx;
+      $('hNextQ').onclick = ()=>{ if(!nx) return; const i = nx[1]; bgOpen = i; store.set('dq_bgopen', i); S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:i, bout:[]}; broadcast(); }; }
     $('bgNow').textContent = S.bg>=0 && BGAMES[S.bg] ? `· 지금: ${S.bg+1}. ${BGAMES[S.bg].t}` : '';
-    $('hOut').hidden = !outs.length; $('hOut').textContent = `이 게임에서 쉬는 사람: ${outs.join(', ')}`;
+    $('hOut').hidden = true; $('hOut').textContent = `이 게임에서 쉬는 사람: ${outs.join(', ')}`;
     $('hJudge').hidden = !S.order?.[0] || !!S.bzok;
-    { const k = S.bzok, o = $('hOk'); o.hidden = !k && !S.bonly; if(!k && S.bonly) o.textContent = `👑 ${S.bhon?.name||''}님 명예 정답! 아직 못 받은 분들끼리 한 번 더 선착순 → 1등이 나오면 ⭕ 정답을 눌러 상품권`; if(k) o.textContent = `⭕ ${k.name}님 정답! ` + (k.to ? (k.to.id===k.id ? `🎁 2만원 상품권` : `(명예 정답) 🎁 상품권은 ${k.to.name}님께`) : '(명예 정답 · 상품권은 없어요)') + ' · 다음은 아래에서 다음 문제 칸을 눌러요'; }
+    { const k = S.bzok, o = $('hOk'); o.hidden = !k && !S.bonly; if(!k && S.bonly) o.textContent = `👑 ${S.bhon?.name||''}님 명예 정답! 아직 못 받은 분들끼리 한 번 더 선착순 → 1등이 나오면 ⭕ 정답을 눌러 상품권`; if(k) o.textContent = `⭕ ${k.name}님 정답! ` + (k.to ? (k.to.id===k.id ? `🎁 2만원 상품권` : `(명예 정답) 🎁 상품권은 ${k.to.name}님께`) : '(명예 정답 · 상품권은 없어요)') + ''; }
   }
 
   // 사진 퀴즈 (한 장씩)
@@ -2598,8 +2641,8 @@ if(isHost){
       {t:`쉬는 중 ${out.length}명`, cls:'out', list: out.map(id=>people.get(id)).filter(Boolean).map(x=>({p:x, cls:wc(x.id).trim()}))},
       {t:`기다리는 중 ${rest.length}명`, cls:'out', list: rest.map(x=>({p:x, cls:(S.phase==='open' ? '' : 'nop') + wc(x.id)}))}]);
     const g = S.bg>=0 && BGAMES[S.bg];
-    $('bzH').textContent = g ? `버튼 게임 · ${BGAMES.filter((x,j)=>!x.hide && j<=S.bg).length}번 ${g.t}` : '버튼 게임';
-    $('bzWho').textContent = (g ? g.t + ' · ' : '') + (S.bzok ? `⭕ 정답! ${S.bzok.name}님` : S.phase==='open' ? (ord.length ? '정답자 등장!' : '버튼 켜짐 · 누르기를 기다리는 중') : '대기 중');
+    $('bzH').textContent = '버튼 게임';
+    $('bzWho').textContent = (S.bzok ? `⭕ 정답! ${S.bzok.name}님` : S.phase==='open' ? (ord.length ? '정답자 등장!' : '버튼 켜짐 · 누르기를 기다리는 중') : '대기 중');
     const f = ord[0], pz = $('bzPrize');
     pz.hidden = !(f && isWon(S, f.id)) || !!S.bzok;
     if(!pz.hidden) pz.textContent = `👑 ${f.name}님은 이미 상품권을 받으셨어요 · 맞히면 명예 정답! ⭕ 정답을 누르면 아직 못 받은 분들끼리 한 번 더 선착순`;
@@ -2610,10 +2653,9 @@ if(isHost){
     renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderTasteHost(); renderVch(); renderBg();
     $('hPhase').textContent = S.bzok ? '⭕ 정답!' : S.phase==='open' ? (first?'정답자 등장!':'버튼 활성화됨 · 누르기를 기다리는 중') : '대기 중';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
-    $('hWho').textContent = first ? first.name : '-';
+    $('hWho').textContent = first ? first.name : S.phase==='open' ? '누구일까요?' : '준비';
     $('hRel').textContent = first ? `은우의 ${first.rel}` + (isWon(S, first.id) ? ' · 이미 상품권 받은 분' : '') : (S.phase==='open'?'하객 버튼이 켜져 있어요':'시작 버튼을 누르면 하객 버튼이 켜져요');
     $('hRound').textContent = '';
-    $('hStart').textContent = S.phase==='open' ? '다음 문제 시작' : '시작';
     const ol = $('hOrder'); ol.textContent='';
     if(!S.order.length){ const li=document.createElement('li'); li.append(span('아직 아무도 누르지 않았어요'),span('')); ol.append(li); }
     S.order.forEach((o,i)=>{
@@ -2845,7 +2887,7 @@ else {
   const nIn = $('gnIn');
   const nQ = () => NUM.q[(S.nr||1)-1] || {};
   const nVal = () => { const t = nIn.value.replace(/,/g,''); return t==='' || t==='.' ? NaN : +t; };
-  function numHelp(){ const q = nQ(), v = nVal(); $('gnKo').textContent = !nIn.value || isNaN(v) ? '' : q.dec ? numFmt(v, q.unit) : numKo(v, q.unit); }
+  function numHelp(){ const q = nQ(), v = nVal(); $('gnKo').textContent = q.dec && !nIn.value ? `소수점 ${q.dec===2?'둘째':q.dec+'번째'} 자리까지 적어 주세요 (0.${'0'.repeat(q.dec)}${q.unit})` : !nIn.value || isNaN(v) ? '' : q.dec ? numFmt(v, q.unit) : numKo(v, q.unit); }
   nIn.addEventListener('input', ()=>{ const q = nQ();
     if(q.dec){ let t = nIn.value.replace(/[^\d.]/g,''); const i = t.indexOf('.'); if(i>=0) t = t.slice(0,i+1) + t.slice(i+1).replace(/\./g,'').slice(0,q.dec); t = t.replace(/^0+(?=\d)/,'').slice(0,8); nIn.value = t; }
     else { const d = nIn.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,10); nIn.value = d ? Number(d).toLocaleString('ko-KR') : ''; }
@@ -2853,6 +2895,7 @@ else {
   $('gnForm').addEventListener('submit', e=>{
     e.preventDefault(); if(!me || !S.num || S.phase!=='open') return;
     const g = nVal(); if(isNaN(g)){ nIn.focus(); return; }
+    { const q = nQ(); if(q.dec && !new RegExp('\\.\\d{' + q.dec + '}$').test(nIn.value)){ $('gnKo').textContent = `소수점 둘째 자리까지 적어 주세요 (0.00${q.unit})`; nIn.focus(); return; } }
     const gv = numR(g, nQ()); nSent = {round:S.round, v:gv};
     sendAns({id:myId, round:S.round, guess:gv, ...me});
     if(navigator.vibrate) navigator.vibrate(60);
@@ -2967,14 +3010,21 @@ else {
     if(!on) return false;
     $('stage').hidden = true; $('gAi').hidden = true; $('gQuiz').hidden = true; $('aZoom').hidden = true; $('vBuzz').classList.remove('quizmode');
     const r = S.nr||0, q = r ? NUM.q[r-1] : null, open = S.phase==='open' && r>0;
-    if(nInR !== r){ nInR = r; nIn.value = ''; $('gnKo').textContent = ''; }
+    if(nInR !== r){ nInR = r; nIn.value = ''; $('gnKo').textContent = ''; setTimeout(numHelp, 0); }
     $('gnRules').hidden = !!r; $('gnCard').hidden = !r;
-    if(q){ $('gnTag').textContent = `${r}번 문제`; $('gnQ').textContent = q.q; $('gnUnit').textContent = q.unit; nIn.inputMode = q.dec ? 'decimal' : 'numeric'; nIn.placeholder = q.dec ? '예: 3.2' : '숫자 입력'; }
+    if(q){ $('gnTag').textContent = `${r}번 문제`; $('gnQ').textContent = q.q; $('gnUnit').textContent = q.unit; nIn.inputMode = q.dec ? 'decimal' : 'numeric'; nIn.placeholder = q.dec ? '0.' + '0'.repeat(q.dec) : '숫자 입력'; }
     const mv = (S.nv||{})[myId], mine = mv ? mv.v : (open && nSent.round===S.round ? nSent.v : null);
     $('gnForm').hidden = !open;
     $('gnGo').textContent = mine!=null ? '고쳐서 다시 내기' : '제출';
     $('gnAns').hidden = !S.nrev; if(S.nrev && q) $('gnAns').textContent = '정답 ' + numFmt(q.answer, q.unit);
     const set = (a, c)=>{ $('gnStatus').textContent = a; $('gnSub').textContent = c||''; };
+    // 정답 공개 뒤: 정답에 가까운 순서 TOP 5 (+ 5등 밖이면 내 순위 한 줄)
+    { const T = $('gnTop'); T.textContent = ''; T.hidden = !(S.nrev && q);
+      if(S.nrev && q){ const rk = numRank(S), me5 = rk.findIndex(o=>o.id===myId);
+        const h = document.createElement('li'); h.className = 'h'; h.textContent = rk.length ? `가까운 순서 TOP ${Math.min(5, rk.length)}` : '낸 사람이 없어요'; T.append(h);
+        const row = (o, i)=>{ const li = document.createElement('li'); if(o.id===myId) li.className = 'me'; const n = document.createElement('i'); n.textContent = i+1; const b = document.createElement('b'); b.textContent = o.name + (o.id===myId ? ' (나)' : ''); const sp = document.createElement('span'); sp.textContent = `${numFmt(o.v,q.unit)} · ` + (o.d ? `${numFmt(o.d,q.unit)} 차이` : '딱 맞힘!'); li.append(n, b, sp); T.append(li); };
+        rk.slice(0,5).forEach(row);
+        if(me5>=5){ const g = document.createElement('li'); g.className = 'gap'; g.textContent = '⋯'; T.append(g); row(rk[me5], me5); } } }
     if(!r) return set('곧 문제가 나와요!', '규칙을 읽고 기다려 주세요'), true;
     if(open) return (mine!=null ? set(`${numFmt(mine,q.unit)} 냈어요!`, '마감 전까지 고칠 수 있어요') : set('숫자를 적고 제출을 눌러 주세요', '정답에 가장 가까우면 1등!')), true;
     if(S.nlock) return set('마감! 사회자가 곧 정답을 공개해요', mine!=null ? `내 답 ${numFmt(mine,q.unit)}` : '이번 문제는 못 냈어요'), true;
@@ -2983,8 +3033,9 @@ else {
       const wt = w ? `1등 ${w.name}님 · ${numFmt(w.v,q.unit)}` + (w.d ? ` (${numFmt(w.d,q.unit)} 차이)` : ' 딱 맞혔어요!') : '제출한 사람이 없어요';
       const more = numOver(S) ? '' : ' · 다음 문제를 기다려 주세요';
       const g = ((S.nlog||[]).find(x=>x.r===r)?.wins||[]).find(x=>x.id===myId);
-      if(i===0 && isWon(S, myId)) set(w.d ? '👑 명예 1등! 가장 가까웠어요' : '👑 딱 맞혔어요! 명예 1등', '상품권은 이미 받으셔서 다음 분께 돌아가요');
-      else if(g) set((i===0 ? (w.d ? '1등! 가장 가까웠어요' : '딱 맞혔어요! 1등') : `${i+1}등!`) + ` 🎁 상품권 ${g.p}만원`, '사회자에게 손을 들어 주세요');
+      if(i===0 && isWon(S, myId)) set('🥇 1등이에요! ' + (w.d ? '가장 가까웠어요' : '딱 맞혔어요'), '👑 명예 1등 · 상품권은 이미 받으셔서 다음 분께 돌아가요');
+      else if(i===0) set('🥇 1등이에요! ' + (w.d ? '가장 가까웠어요' : '딱 맞혔어요'), g ? `🎁 상품권 ${g.p}만원 · 사회자에게 손을 들어 주세요` : (isTester(me?.name) ? '테스트라 상품권은 없어요' : ''));
+      else if(g) set(`${i+1}등! 🎁 상품권 ${g.p}만원`, '사회자에게 손을 들어 주세요');
       else if(mine!=null) set(`내 답 ${numFmt(mine,q.unit)} · ` + (mine===q.answer ? '딱 맞혔어요!' : `${numFmt(numR(Math.abs(mine-q.answer), q),q.unit)} 차이`) + (i>0 ? ` (${i+1}등)` : ''), wt + more);
       else set('정답 공개!', wt + more);
       return true;
