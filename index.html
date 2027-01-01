@@ -686,8 +686,20 @@ body.host .dolov-msg{background:rgba(47,174,122,.16);color:#6fe0ac}
 .spgot li{padding:4px 8px;border-radius:8px;background:var(--d2,#fbf3e6)}.spgot li b{margin-right:4px}.spgot li i{font-style:normal;opacity:.7;margin-left:4px}
 .spgot li.vem{grid-column:1/-1;background:none}
 .spnote{margin:14px 0 6px;font:400 20px/1.4 Jua,system-ui,sans-serif;text-align:center}
-.spgo{display:flex;justify-content:center}.spgo .btn{width:auto;margin:0;padding:14px 40px;font-size:22px}
+.spgo{display:flex;justify-content:center;margin-top:14px}.spgo .btn{width:auto;margin:0;padding:14px 40px;font-size:22px}
 .spside{text-align:center;font-size:14px;opacity:.7;margin:8px 0 0}
+.sphd{display:flex;justify-content:space-between;align-items:center}.sphd .btn{width:auto;margin:0;padding:8px 16px;font-size:16px}
+.spq{font-size:clamp(34px,5vh,52px)!important}
+.spbig{font:400 clamp(30px,5vh,56px)/1.2 Jua,system-ui,sans-serif;color:#ffcf4a;margin:0 0 10px}
+.spbig small{display:block;font-size:.4em;color:var(--dt,#b9a78f)}
+.sprank{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.sprank li{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;background:var(--d2,#fbf3e6);font-size:clamp(15px,2.1vh,19px)}
+.sprank li i{font-style:normal;font-weight:800;min-width:2.2em}.sprank li b{font-size:1.1em}.sprank li span{opacity:.75;flex:1}
+.sprank li em{font-style:normal;font-weight:800;padding:2px 10px;border-radius:8px;background:#ffcf4a;color:#5a4000}
+.sprank li.short em{background:#5a2a14;color:#ffd7b8}.sprank li.nos span{font-style:italic}
+.sampm{display:flex;gap:8px;margin-bottom:8px}.sampm button{flex:1;padding:12px;border-radius:12px;border:2px solid #d8c6a8;background:#fff;font:700 20px system-ui,sans-serif;color:#5a4a3a}
+.sampm button.on{background:#ff7a59;border-color:#ff7a59;color:#fff}
+.sform .nrow select{flex:1;font-size:22px;padding:10px;border-radius:12px;border:2px solid #d8c6a8;background:#fff}
 .vsideline{flex-basis:100%;font-size:14px;opacity:.75}
 .vov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px}
 .vov[hidden]{display:none}
@@ -935,6 +947,15 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
     <div class="status" id="gaStatus"></div>
     <div class="small" id="gaSub"></div>
   </div>
+  <div class="gnum" id="gSpq" hidden><h3>예비 퀴즈 · 마지막 문제</h3>
+    <div class="ncard"><b>마지막 문제</b><p>은우가 태어난 시간은?</p><div class="nans" id="gsAns" hidden></div></div>
+    <form class="nform sform" id="gsForm" hidden autocomplete="off">
+      <div class="sampm" id="gsAP"><button type="button" data-ap="0">오전</button><button type="button" data-ap="1">오후</button></div>
+      <div class="nrow"><select id="gsH" aria-label="시"><option value="">시</option></select><span>시</span><select id="gsM" aria-label="분"><option value="">분</option></select><span>분</span></div>
+      <button class="btn green" id="gsGo" type="submit">제출</button></form>
+    <div class="status" id="gsStatus"></div>
+    <div class="small" id="gsSub"></div>
+  </div>
   <div class="gnum" id="gNum" hidden><h3>숫자 퀴즈 · 기저귀 · 몸무게</h3>
     <ol class="gq-rules" id="gnRules">
       <li><i>1</i><span>사회자가 문제를 내면 <b>숫자를 적어서 제출</b>해요</span></li>
@@ -1022,8 +1043,19 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
     <div><h3>받은 분 <small id="spGotN"></small></h3><ol class="spgot" id="spGot"></ol></div>
   </div>
   <p class="spnote" id="spNote"></p>
-  <div class="spgo"><button type="button" class="btn green" id="spStart">문제 시작하기 ▶</button></div>
+  <div class="spgo"><button type="button" class="btn green" id="spStart">문제로 넘어가기 ▶</button></div>
   <p class="spside">따로 보관 · 행운권 5만원 2장 · 예비 3만원 1장 (남은 장수에 안 셈)</p>
+</div></div>
+<div class="sov spov" id="spqOv" hidden><div class="in spin">
+  <div class="sphd"><span class="num">예비 퀴즈 · 마지막 문제</span><button type="button" class="btn gray" id="spBack">← 상품권 현황</button></div>
+  <h2 class="spq">⏰ 은우가 태어난 시간은?</h2>
+  <div class="spbig" id="spqBig"></div>
+  <div class="sptop" id="spqTop"></div>
+  <div class="spcols">
+    <div><h3 id="spqLh"></h3><ol class="sprank" id="spqRank"></ol></div>
+    <div><h3 id="spqRh"></h3><div class="spchips" id="spqSide"></div></div>
+  </div>
+  <div class="spgo"><button type="button" class="btn green" id="spqNext">문제 시작</button></div>
 </div></div>
 
 <!-- 사회자: 순서별 화면 (게임이 아닌 순서) -->
@@ -1314,11 +1346,6 @@ const BGAMES = [
    how:['사회자가 「지금 이 자리에 함께한 은우의 사촌은 모두 몇 명일까요?」를 읽고 「시작」 → 가장 먼저 누른 분이 말로 답하기','틀리면 「❌ 오답」 → 이 문제만 쉬고 나머지 분들로 계속'], ans:'==QjAOeIUqJ70aJ7I6J7gQ4jrzItszqgsDClKuOtdyOtzuOIIWJ7gA5lsjIirDSgnyOhVyOjAOOI6gritzontDikGKOI1u46kiJ7gwYniDCtpuOmV2OIgOr6825602J7Fq660AytCDSKFq66yACj0yOrCyOINaI7gALsrDCinuOhXyOIrAShquONgwItszqgsDCqYyOIYur6oWZ7oAShquuN'},
   {t:'엄마 뱃속 은우의 최애 음식', d:'🎁 2만원 1장 · 문제를 듣고 먼저 누른 분이 말하기',
    how:['사회자가 「은우가 엄마 뱃속에서 가장 많이 먹었던 음식은?」을 읽고 「시작」 → 가장 먼저 누른 분이 말로 답하기','틀리면 「❌ 오답」 → 이 문제만 쉬고 나머지 분들로 계속','풀네임(아이스 디카페인 바닐라라떼)을 모두 말해야 정답 · 일부만 맞히면 「❌ 오답」 → 「거의 맞았어요! 풀네임으로 말해 주세요」','답이 잘 안 나오면 힌트: 「마시는 거예요!」'], ans:'==QjAOeIUqJ7IiJ7wGr6gQpirz5isj4przIgjDiO4qY7M6Z7gQbqrTKmsjpgrDCiVyOI02J71u46gcrwg0IgjTpmsjLhsz7osDCtV2OknuOIcG668yJ7E6J7kS46AKZ7gEClayOtWyOmVyunnuOIY2J7wGr6MC44gA6sqTbprTIirDStLuOpYyOIM2p4gQbqrjont75prDCjnuOg2uOvdyOI3KMI1u46VCK7gUZriDCvVyOtV2OknuOIQG56oq66gQYnsnCvWuOvduOvduOkLuOlwuOIrACudyOmO2Ot5yOlUuOIrACpKyOtdyOhVyOKE6J7kS46AKZ7gcrwgwrlrzbnrzbnrD5irTJsrDCudyOmO2Ot5yOlUuOIkqI702J7EWJ7'},
-  // ── 예비 퀴즈 (sp:true): 숫자 퀴즈 뒤 · 상품권이 남았을 때만. 버튼 게임과 같은 방식, 상품은 남은 상품권 1장 (금액은 남은 것에서 자동)
-  //    문제 추가: 아래 줄을 복사해서 t(문제) · how(진행) · ans(정답, 섞어서)만 바꾸면 돼요 · 최대 5문제
-  {sp:true, dolAns:true, t:'오늘 돌잡이에서 은우가 잡은 것은?', d:'🎁 남은 상품권 1장 · 문제를 듣고 먼저 누른 분이 말하기',
-   how:['사회자가 「오늘 돌잡이에서 은우가 잡은 것은?」을 읽고 「시작」 → 가장 먼저 누른 분이 말로 답하기','틀리면 「❌ 오답」 → 이 문제만 쉬고 나머지 분들로 계속','정답은 오늘 돌잡이에서 은우가 실제로 잡은 물건 (현장에서 확인)'],
-   ans:'==QK42J7VmZ7gAIsqDpnszomtzqgsDCnEyOkXyepeyOhY2OKgQbsqzLrrDCgdyeoeyOIcG66cCK7kuI7gAIsqDrmsDYnsDCnEyOkXyOtdyeoeyOjPuOIYq46kiJ7'},
   {hide:true, t:'은우의 첫 말', d:'은우가 처음으로 한 말은?', how:['문제를 읽고 「시작」 → 가장 먼저 누른 분이 답하기','틀리면 「❌ 틀렸어요」 → 이 문제만 쉬고 나머지 분들로 계속'], ans:''}
 ];
 // 은우와 텔레파시: 사진(①)을 보고 은우가 무엇을 고를지 번호로 맞히기 → 마감 → 사회자가 은우가 고른 번호를 누르면 ② 사진 공개
@@ -1352,6 +1379,13 @@ const NUM = {
 };
 // 정답은 사이트 글자에 바로 보이지 않게 섞어 두고(ans), 여기서 풀어서 answer로 씀
 NUM.q.forEach(q=>{ if(q.ans) q.answer = +unmix(q.ans); });
+// 예비 퀴즈 (숫자 퀴즈 뒤 · 마지막 문제): 은우가 태어난 시간 맞히기. 답 = 하루 중 분(오전 10시 29분 = 629)
+// 상품권: 아직 못 받은 분 모두 1장씩 · 가까운 순서대로 (3만원이 남았으면 가장 가까운 분부터, 나머지 2만원) · 답을 안 낸 분은 맨 뒤
+const SPQ = {q:'은우가 태어난 시간은?', ans:'5IjN'};
+SPQ.answer = +unmix(SPQ.ans);
+const tFmt = m => `${m<720?'오전':'오후'} ${(Math.floor(m/60)%12)||12}시 ${m%60}분`;
+const tDiff = d => d===0 ? '딱 맞힘!' : (d>=60 ? `${Math.floor(d/60)}시간 ` : '') + (d%60 ? `${d%60}분` : '') + ' 차이';
+const spRank = S => Object.entries(S.sv||{}).map(([id,o])=>({id, ...o, d:Math.abs(o.v-SPQ.answer)})).sort((a,b)=>a.d-b.d || a.t-b.t);
 // 상품권 배분표 (만원): 게임 키별로 순서대로 나가는 금액
 const bzIn = (g, sp) => !!g && !g.hide && !!g.sp === !!sp;   // 버튼 게임(sp 없음) / 예비 퀴즈(sp) 나누기
 const PLAN_KEYS = ['hair', ...BGAMES.map((g,i)=>g.hide || g.sp ? '' : 'bz'+i).filter(Boolean), ...NUM.q.map((q,i)=>'num'+(i+1)), 'lucky'];
@@ -1563,9 +1597,9 @@ const PROGRAM = [
   {k:'num', min:3, t:'숫자 퀴즈', d:'기저귀 몇 장? · 태어날 때 몸무게?', go:'num',
    say:['이번엔 숫자 퀴즈입니다! 은우가 태어나서 오늘까지 쓴 기저귀, 과연 몇 장일까요?','휴대폰에 숫자를 적어서 제출해 주세요. 마감 전까지는 고칠 수 있어요.','문제마다 정답에 가장 가까운 두 분께 2만원 상품권! 두 번째 문제는 은우가 태어났을 때 몸무게입니다. 소수점까지 적어 주세요!'],
    tips:['🎁 문제마다 *TOP 2* · 가까운 2명 *2만원*씩','2번 문제(몸무게)는 소수점 둘째 자리까지','남는 상품권은 다음 순서 *예비 퀴즈*에서 (머리카락에서 5명이 안 나오면 그만큼 남아요)']},
-  {k:'spare', min:3, t:'예비 퀴즈', d:'상품권이 남았을 때만 · 먼저 현황 보고 문제로', go:'spare',
-   say:['아직 상품권이 남았어요! 보너스 예비 퀴즈 갑니다. 아직 못 받으신 분들, 이번이 기회예요!','버튼 게임처럼 문제를 듣고 가장 먼저 누르신 분이 말로 답해 주세요.','1번 문제! 오늘 돌잡이에서 은우가 잡은 것은 무엇이었을까요?'],
-   tips:['🎁 문제마다 *남은 상품권 1장* (금액은 화면에 자동으로 떠요)','상품권이 없거나 모두 받았으면 *건너뛰고* 행운권 추첨으로','행운권 5만원 2장 · 예비 3만원 1장은 여기서 쓰지 않아요']},
+  {k:'spare', min:3, t:'예비 퀴즈', d:'상품권이 남았을 때만 · 은우가 태어난 시간 · 못 받은 분 모두', go:'spare',
+   say:['시간 관계상 이번이 마지막 문제입니다! 은우는 몇 시 몇 분에 태어났을까요?','휴대폰에서 오전, 오후를 고르고 시와 분을 골라 제출해 주세요. 이미 상품권을 받으신 분도 함께 맞혀 주세요!','아직 못 받으신 분들은 이번에 모두 받아 가세요! 가까운 순서대로 드릴게요.','정답은 오전 10시 29분! 지금 화면에 이름이 나온 분들, 앞으로 나와서 상품권 받아 가세요!'],
+   tips:['🎁 *아직 못 받은 분 모두* 1장씩 · 가까운 순서대로 (3만원이 남았으면 1등부터, 나머지 *2만원*)','이미 받은 분은 참여만 · 답을 안 낸 분도 못 받은 분이면 맨 뒤 순서로 받아요','남은 상품권보다 사람이 많으면 순위대로 · 모자란 수가 화면에 떠요','행운권 5만원 2장 · 예비 3만원 1장은 여기서 쓰지 않아요']},
   {k:'luckydraw', min:2, t:'행운권 추첨', d:'🎁 5만원 상품권 2장 · 2명',
    say:['마지막으로 행운권 추첨 시간입니다! 상품은 5만원 상품권 두 장!','입구에서 받으신 행운권 번호를 확인해 주세요. 지금부터 두 분을 뽑겠습니다. 두구두구두구!'],
    tips:['🎁 *5만원 상품권 2장* · 현장에서 행운권으로 *2명* 추첨','게임에서 상품권 받은 분도 추첨 대상 (원하면 현장에서 정하기)']},
@@ -1965,7 +1999,7 @@ if(isHost){
   function goStep(i, init){
     step = Math.max(0, Math.min(PROGRAM.length-1, i)); store.set('dq_step', step); gOpen = false; renderProg(); pubState();
     const p = PROGRAM[step];
-    $('bzOv').hidden = !(p.go==='buzz' || (p.go==='spare' && spOn)); if(p.go!=='spare'){ $('spOv').hidden = true; }
+    $('bzOv').hidden = p.go!=='buzz'; if(p.go!=='spare'){ $('spOv').hidden = true; $('spqOv').hidden = true; if(S.spq && !init){ S = {phase:'idle', round:S.round+1, order:[]}; broadcast(); } }
     if(p.go!=='dol') closeDol(init);
     if(p.go!=='taste') closeTaste(init);
     if(p.go!=='gift') closeGift(init);
@@ -1986,13 +2020,62 @@ if(isHost){
       if(!(S.bg>=0) || !bzIn(BGAMES[S.bg], false)){ const bi = BGAMES.findIndex(g=>bzIn(g, false)); if(bi>=0){ bgOpen = bi; store.set('dq_bgopen', bi); if(!init){ S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:bi, bout:[]}; broadcast(); } else renderBg(); } } }
     else if(p.go==='spare'){ $('stepOv').hidden = true; window.scrollTo(0,0);
       if(!init){ spOn = false; store.set('dq_spon', false); }
-      $('bzOv').hidden = !spOn; $('spOv').hidden = spOn; renderVch(); renderBg(); pubState(); }
+      $('spqOv').hidden = !spOn; $('spOv').hidden = spOn; renderVch(); render(); pubState(); }
     else showStepPage(p, step);
   }
   $('progNext').onclick = ()=>goStep(step+1);
-  $('spStart').onclick = ()=>{ spOn = true; store.set('dq_spon', true); $('spOv').hidden = true; $('bzOv').hidden = false;
-    if(!(S.bg>=0) || !bzIn(BGAMES[S.bg], true)){ const bi = BGAMES.findIndex(g=>bzIn(g, true)); if(bi>=0){ bgOpen = bi; store.set('dq_bgopen', bi); S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:bi, bout:[]}; } }
+  $('spStart').onclick = ()=>{ spOn = true; store.set('dq_spon', true); $('spOv').hidden = true; $('spqOv').hidden = false;
+    if(!S.spq) S = {phase:'idle', round:S.round+1, order:[], spq:1, sst:0, sv:{}, swins:[]};
     broadcast(); };
+  $('spBack').onclick = ()=>{ spOn = false; store.set('dq_spon', false); $('spqOv').hidden = true; $('spOv').hidden = false; renderVch(); };
+  // 예비 퀴즈 버튼 하나로: 문제 시작 → 마감 → 정답 공개 (못 받은 분께 금액 배정) → 다음 순서
+  $('spqNext').onclick = ()=>{
+    if(!S.spq) return;
+    if(!S.sst){ if(WINS.spare){ delete WINS.spare; store.set('dq_wins', WINS); } S = {...S, phase:'open', round:S.round+1, sst:1, sv:{}, swins:[]}; broadcast(); return; }
+    if(S.sst===1){ S = {...S, phase:'idle', round:S.round+1, sst:2}; broadcast(); return; }
+    if(S.sst===2){
+      const left = vSpare(vPlan()), pz = [...Array(Math.max(0,left[3]||0)).fill(3), ...Array(Math.max(0,left[2]||0)).fill(2)];
+      const rk = spRank(S), ok = o => !isWon(S, o.id) && !isTester(o.name);
+      const el = [...rk.filter(ok).map(o=>({id:o.id, name:o.name, rel:o.rel, v:o.v, d:o.d})),
+        ...[...people.values()].filter(p=>!(S.sv||{})[p.id] && ok(p)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(p=>({id:p.id, name:p.name, rel:p.rel||'', v:null, d:null}))];
+      const swins = el.slice(0, pz.length).map((o,i)=>({...o, p:pz[i]}));
+      S = {...S, sst:3, swins, sel:el.length}; broadcast(); return; }
+    goStep(step+1);
+  };
+  function renderSpqHost(){
+    if($('spqOv').hidden) return;
+    const st = S.spq ? S.sst||0 : 0, rk = spRank(S), nv = S.sv||{};
+    const all = [...people.values()].filter(p=>!isTester(p.name));
+    const B = $('spqBig'); B.textContent = '';
+    if(st===3){ B.append(tFmt(SPQ.answer)); const sm = document.createElement('small'); sm.textContent = '정답'; B.prepend(sm); }
+    else { const sm = document.createElement('small'); sm.textContent = '정답 (사회자만 · 하객 화면에는 안 나와요)'; B.append(sm, tFmt(SPQ.answer)); B.style.opacity = '.55'; }
+    if(st===3) B.style.opacity = '';
+    const T = $('spqTop'); T.textContent = '';
+    const bb = t => { const b = document.createElement('b'); b.textContent = t; return b; };
+    const L = $('spqRank'), R = $('spqSide'); L.textContent = ''; R.textContent = '';
+    const li = (no, name, txt, em, cls) => { const x = document.createElement('li'); if(cls) x.className = cls; const i = document.createElement('i'); i.textContent = no; const b = document.createElement('b'); b.textContent = name; const s = document.createElement('span'); s.textContent = txt; x.append(i, b, s); if(em){ const e = document.createElement('em'); e.textContent = em; x.append(e); } L.append(x); };
+    const chip = (name, sub, cls) => { const c = document.createElement('span'); if(cls) c.className = cls; c.append(name); if(sub){ const sm = document.createElement('small'); sm.textContent = sub; c.append(sm); } R.append(c); };
+    if(st<3){
+      const sent = Object.entries(nv).map(([id,o])=>({id,...o})), notSent = all.filter(p=>!nv[p.id]);
+      const left = vSpare(vPlan()), nl = (left[2]||0) + (left[3]||0);
+      T.append(st===0 ? '「문제 시작」을 누르면 하객 폰에 답 칸이 열려요 · ' : st===1 ? '답 받는 중 · ' : '마감! 「정답 공개」를 눌러 주세요 · ', '제출 ', bb(`${sent.length} / ${all.length}명`), ' · 쓸 상품권 ', bb(nl ? [3,2].filter(v=>left[v]>0).map(v=>`${v}만원 ${left[v]}장`).join(', ') : '없음'));
+      $('spqLh').textContent = `낸 분 ${sent.length}명`; $('spqRh').textContent = `아직 안 낸 분 ${notSent.length}명`;
+      sent.sort((a,b)=>a.t-b.t).forEach((o,i)=>li(i+1, o.name, st===2 ? tFmt(o.v) : '냈어요', isWon(S, o.id) ? '받음 · 참여만' : '', isWon(S, o.id) ? 'nos' : ''));
+      if(!sent.length){ const x = document.createElement('li'); x.textContent = '아직 없어요'; L.append(x); }
+      notSent.forEach(p=>chip(p.name, isWon(S, p.id) ? '받음' : '', isWon(S, p.id) ? 'miss' : ''));
+      if(!notSent.length){ const e = document.createElement('span'); e.className = 'vem'; e.textContent = '모두 냈어요 🎉'; R.append(e); }
+    } else {
+      const W = S.swins||[], n = S.sel||0, short = n - W.length;
+      T.append('상품권 받는 분 ', bb(`${W.length}명`), ' · ', W.length ? [3,2].map(v=>[v, W.filter(o=>o.p===v).length]).filter(x=>x[1]).map(([v,c])=>`${v}만원 ${c}장`).join(', ') : '없음', short > 0 ? ` · ⚠️ ${short}명은 상품권이 모자라요` : '');
+      $('spqLh').textContent = '🎁 상품권 받는 분 (가까운 순서)'; $('spqRh').textContent = '이미 받은 분 · 참여만';
+      W.forEach((o,i)=>li(i+1 + '등', o.name, o.v==null ? '답 안 냄 (맨 뒤)' : `${tFmt(o.v)} · ${tDiff(o.d)}`, `${o.p}만원권`, o.v==null ? 'nos' : ''));
+      if(short > 0){ const rkE = [...rk.filter(o=>!isWon(S, o.id) && !isTester(o.name) && !W.some(w=>w.id===o.id))]; rkE.forEach((o,i)=>li(W.length+i+1 + '등', o.name, `${tFmt(o.v)} · ${tDiff(o.d)}`, '모자라요', 'short')); }
+      if(!W.length && short<=0){ const x = document.createElement('li'); x.textContent = '아직 못 받은 분이 없어요 🎉'; L.append(x); }
+      rk.filter(o=>isWon(S, o.id)).forEach(o=>chip(o.name, `${tFmt(o.v)} · ${tDiff(o.d)}`));
+      if(!R.childNodes.length){ const e = document.createElement('span'); e.className = 'vem'; e.textContent = '없어요'; R.append(e); }
+    }
+    const nb = $('spqNext'); nb.textContent = ['문제 시작','마감하기','정답 공개','끝! 다음 순서로 ▶'][st]; nb.className = 'btn' + (st===1 || st===2 ? '' : ' green');
+  }
   $('sNext').onclick = ()=>goStep(step+1);
   $('prog').hidden = false;
   setTimeout(()=>goStep(step, true));
@@ -2019,9 +2102,8 @@ if(isHost){
   const save = ()=>{ store.set('dq_host',S); };
   // 게임에서 선물 받을 사람을 이 컴퓨터에 모아 둠 → '경품 추첨' 화면에 한꺼번에 (같은 게임을 다시 하면 바뀜)
   const WINS = store.get('dq_wins') || {};
-  const WLABEL = {bz0:'버튼 게임 1번 정답', bz1:'버튼 게임 2번 정답', bz2:'버튼 게임 3번 정답', bz3:'버튼 게임 4번 정답', bz4:'버튼 게임 5번 정답', bz5:'버튼 게임 정답', taste:'텔레파시 둘 다 맞힘', hair:'머리카락 퀴즈 선착순', ai:'AI 진짜 은우 찾기 생존', num1:'숫자 퀴즈 1번 상품', num2:'숫자 퀴즈 2번 상품', dol:'돌잡이 예측 당첨', lucky:'행운 추첨'};
-  { let n = 0; BGAMES.forEach((g,i)=>{ if(g.sp) WLABEL['bz'+i] = `예비 퀴즈 ${++n}번 정답`; }); }
-  const pick3 = o => ({id:o.id, name:o.name, rel:o.rel||''});
+  const WLABEL = {bz0:'버튼 게임 1번 정답', bz1:'버튼 게임 2번 정답', bz2:'버튼 게임 3번 정답', bz3:'버튼 게임 4번 정답', bz4:'버튼 게임 5번 정답', bz5:'버튼 게임 정답', taste:'텔레파시 둘 다 맞힘', hair:'머리카락 퀴즈 선착순', ai:'AI 진짜 은우 찾기 생존', num1:'숫자 퀴즈 1번 상품', num2:'숫자 퀴즈 2번 상품', dol:'돌잡이 예측 당첨', lucky:'행운 추첨', spare:'예비 퀴즈 (태어난 시간)'};
+  const pick3 = o => ({id:o.id, name:o.name, rel:o.rel||'', ...(o.p ? {p:o.p} : {})});
   function recordWins(){
     const set = (k, list)=>{ list = list.filter(o=>o && !isTester(o.name)).map(pick3); if(JSON.stringify(WINS[k]||[]) !== JSON.stringify(list)){ if(list.length) WINS[k] = list; else delete WINS[k]; store.set('dq_wins', WINS); } };
     if(S.quiz && S.qrev && S.qi===QUIZ.answer) set('hair', S.qwins?.length ? S.qwins : S.qwin ? [S.qwin] : []);
@@ -2029,6 +2111,7 @@ if(isHost){
     if(S.tt){ const b = ttBoth(S); if(b && b.length) set('taste', b); }
     if(S.num) (S.nlog||[]).forEach(L=>set('num'+L.r, L.wins || (L.win ? [L.win] : [])));
     if(S.dol && (S.dwins||[]).length) set('dol', S.dwins);
+    if(S.spq && S.sst===3) set('spare', S.swins||[]);
     if(S.bzok && S.bg>=0) set('bz'+S.bg, S.bzok.to ? [S.bzok.to] : []);
   }
   // 돌잡이 순서 전이면 pre:true → 하객 폰은 환영 + QR 안내만
@@ -2075,7 +2158,7 @@ if(isHost){
       if(sm.textContent !== txt) sm.textContent = txt; };
     ['qSide','aSide','nSide','bzSide','sSideL'].forEach(id=>{ const el = $(id); if(!el) return; let busy = false;
       new MutationObserver(()=>{ if(busy) return; busy = true; try{ giftMark(el); } finally { setTimeout(()=>busy=false, 0); } }).observe(el, {childList:true}); }); }
-  const curKey = () => S.tt ? 'taste' : S.ai ? 'ai' : S.num ? 'num'+(S.nr||1) : S.quiz ? 'hair' : bzStep() ? 'bz'+(S.bg??-1) : null;
+  const curKey = () => S.spq ? 'spare' : S.tt ? 'taste' : S.ai ? 'ai' : S.num ? 'num'+(S.nr||1) : S.quiz ? 'hair' : bzStep() ? 'bz'+(S.bg??-1) : null;
   // 예비 퀴즈: 현황 화면에서 「문제 시작하기」를 누른 뒤에만 문제 (spOn)
   let spOn = !!store.get('dq_spon');
   function bzStep(){ const g = PROGRAM[step]?.go; return g==='buzz' ? !BGAMES[S.bg]?.sp : g==='spare' && spOn && !!BGAMES[S.bg]?.sp; }
@@ -2098,7 +2181,7 @@ if(isHost){
   function vCands(){
     const out = [], seen = new Set();
     const add = (o, why) => { if(!o || !o.name || isTester(o.name)) return; const key = (o.id||o.name) + '|' + why; if(seen.has(key)) return; seen.add(key); out.push({id:o.id||'', name:o.name, rel:o.rel||'', why}); };
-    Object.keys(WLABEL).forEach(k=>(WINS[k]||[]).forEach((o,i)=>{ add(o, WLABEL[k]); const c = out[out.length-1]; if(c && c.why===WLABEL[k] && c.name===o.name && planOf(k)[i]) c.v = planOf(k)[i]; }));
+    Object.keys(WLABEL).forEach(k=>(WINS[k]||[]).forEach((o,i)=>{ add(o, WLABEL[k]); const c = out[out.length-1]; if(c && c.why===WLABEL[k] && c.name===o.name && (planOf(k)[i] || o.p)) c.v = planOf(k)[i] || o.p; }));
     { const sa = spAlloc(); out.forEach(c=>{ const k = Object.keys(sa.map).find(x=>WLABEL[x]===c.why); if(k && !c.v && sa.map[k]) c.v = sa.map[k]; }); }
     return out;
   }
@@ -2121,6 +2204,7 @@ if(isHost){
   // 예비 퀴즈 문제별 금액: 준 기록이 있으면 그 금액, 당첨만 됐으면 남은 것에서 2만원 → 3만원 순서로 잡아 두기
   function spAlloc(){ const PL = vPlan(), left = vSpare(PL), map = {};
     const take = () => { const v = [2,3].find(x=>(left[x]||0) > 0); if(v) left[v]--; return v || null; };
+    (WINS.spare||[]).forEach(o=>{ if(o.p && !VCH.log.some(x=>x.why===WLABEL.spare && x.name===o.name) && left[o.p] != null) left[o.p]--; });
     BGAMES.forEach((g,i)=>{ if(!g.sp) return; const k = 'bz'+i, o = (WINS[k]||[])[0]; if(!o) return;
       const lg = VCH.log.find(x=>x.why===WLABEL[k] && x.name===o.name); if(lg) map[k] = lg.v; else map[k] = take(); });
     Object.keys(left).forEach(v=>{ if(left[v] < 0) left[v] = 0; });
@@ -2139,12 +2223,13 @@ if(isHost){
     const nk = n => String(n||'').replace(/\s+/g,'');
     const PL = vPlan(), sp = spAlloc(), L = sp.left;
     const owe = []; PL.rows.forEach(r=>{ if(r.k==='lucky') return; r.slots.forEach(x=>{ if(x.st==='win') owe.push({name:x.name, v:x.v, why:r.label}); }); });
+    (WINS.spare||[]).forEach(o=>{ if(o.p && !VCH.log.some(x=>x.why===WLABEL.spare && x.name===o.name)) owe.push({name:o.name, v:o.p, why:'예비 퀴즈'}); });
     const oweN = new Set(owe.map(o=>nk(o.name)));
     const todo = vTodo().filter(c=>!oweN.has(nk(c.name)));
     const nLeft = (L[2]||0) + (L[3]||0);
     const T = $('spTop'); T.textContent = '';
     const bb = t => { const b = document.createElement('b'); b.textContent = t; return b; };
-    T.append('아직 못 받은 분 ', bb(todo.length + '명'), ' · 예비 퀴즈에 쓸 상품권 ', bb(nLeft ? [2,3].filter(v=>L[v]).map(v=>`${v}만원 ${L[v]}장`).join(', ') : '없음'));
+    { const mi = todo.filter(c=>c.miss).length; T.append('아직 못 받은 분 ', bb(todo.length + '명'), mi ? ` (입장 ${todo.length-mi} · 안 들어옴 ${mi})` : '', ' · 예비 퀴즈에 쓸 상품권 ', bb(nLeft ? [2,3].filter(v=>L[v]).map(v=>`${v}만원 ${L[v]}장`).join(', ') : '없음')); }
     const TD = $('spTodo'); TD.textContent = ''; $('spTodoN').textContent = (todo.length ? `${todo.length}명` : '') + (owe.length ? ` · 파란색 ${owe.length}명은 게임 당첨 (줄 차례)` : '');
     owe.forEach(o=>{ const s = document.createElement('span'); s.className = 'owe'; s.append(o.name); const sm = document.createElement('small'); sm.textContent = `줄 차례 · ${o.v}만원`; s.append(sm); TD.append(s); });
     todo.forEach(c=>{ const s = document.createElement('span'); if(c.miss) s.className = 'miss'; s.append(c.name); const sm = document.createElement('small'); sm.textContent = c.miss ? '안 들어옴' : (c.rel || ''); if(sm.textContent) s.append(sm); TD.append(s); });
@@ -2154,7 +2239,7 @@ if(isHost){
     paper.forEach(x=>{ const li = document.createElement('li'); li.append(bb(x.name), x.v==='m' ? '🤫 비밀 선물' : `${x.v}만원`);
       const i = document.createElement('i'); i.textContent = x.why ? x.why.replace(/ 정답| 상품| 선착순/g,'') : '직접'; li.append(i); G.append(li); });
     if(!paper.length){ const li = document.createElement('li'); li.className = 'vem'; li.textContent = '아직 준 상품권이 없어요'; G.append(li); }
-    $('spNote').textContent = owe.length ? `먼저 줄 차례인 ${owe.length}명께 상품권을 드리고 시작해 주세요` : (!todo.length || !nLeft) ? (!nLeft ? '남은 상품권이 없어요 · 건너뛰어도 돼요 (다음 순서 ▶)' : '모두 받았어요 · 건너뛰어도 돼요 (다음 순서 ▶)') : `문제마다 남은 상품권 1장 · 최대 ${Math.min(nLeft, BGAMES.filter(g=>bzIn(g,true)).length)}문제`;
+    $('spNote').textContent = owe.length ? `먼저 줄 차례인 ${owe.length}명께 상품권을 드리고 시작해 주세요` : (!todo.length || !nLeft) ? (!nLeft ? '남은 상품권이 없어요 · 건너뛰어도 돼요 (다음 순서 ▶)' : '모두 받았어요 · 건너뛰어도 돼요 (다음 순서 ▶)') : `마지막 문제 1개 · 못 받은 분 ${todo.filter(c=>!c.miss).length}명(입장한 분)께 가까운 순서대로 1장씩` + (todo.filter(c=>!c.miss).length > nLeft ? ` · ⚠️ ${todo.filter(c=>!c.miss).length - nLeft}장 모자라요` : '');
   }
   function vGot(c){ return VCH.log.some(x=>x.name===c.name && (c.id ? x.id===c.id : true) && x.why===c.why); }
   function renderVch(){
@@ -2270,6 +2355,13 @@ if(isHost){
       const prev = (S.dv||{})[id];
       if(prev && prev.k===k) return;
       S.dv = {...(S.dv||{}), [id]:{k, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t: prev && prev.k===k ? prev.t : Date.now()}};
+      broadcast(); return;
+    }
+    if(d.st!=null){   // 예비 퀴즈: 태어난 시간 (하루 중 분) · 마감 전까지 고칠 수 있음
+      if(!S.spq || S.phase!=='open' || d.round!==S.round || !d.id) return;
+      const id = String(d.id).slice(0,20), v = Math.round(+d.st); if(!(v>=0 && v<1440)) return;
+      const prev = (S.sv||{})[id]; if(prev && prev.v===v) return;
+      S.sv = {...(S.sv||{}), [id]:{v, name:String(d.name||'').slice(0,12), rel:String(d.rel||'').slice(0,12), t:Date.now()}};
       broadcast(); return;
     }
     if(d.guess!=null){   // 숫자 퀴즈: 숫자 내기 (마감 전까지 고칠 수 있음)
@@ -2880,7 +2972,7 @@ if(isHost){
   function render(){
     const first = S.order[0];
     renderBzSide();
-    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderTasteHost(); renderVch(); renderBg();
+    renderQuizHost(); renderAiHost(); renderNumHost(); renderDolHost(); renderGiftHost(); renderTasteHost(); renderVch(); renderBg(); renderSpqHost();
     $('hPhase').textContent = S.bzok ? '⭕ 정답!' : S.phase==='open' ? (first ? '가장 먼저 누른 분' : '버튼 열림 · 누르기를 기다리는 중') : '대기';
     $('hPhase').className = 'phase' + (S.phase==='open'&&!first?' open':'');
     $('hWho').textContent = S.bzok ? S.bzok.name : first ? first.name : S.phase==='open' ? '진행 중' : '준비';
@@ -3112,6 +3204,34 @@ else {
     if(pressedRound===S.round || rank>=0){ set('off','','눌렀어요! 정답은 사회자가 공개해요', rank>=0 ? `${rank+1}번째로 눌렀어요` : ''); return; }
     stage.classList.add('live'); set('','', S.cd>0 ? `은우 머리 같으면 꾹! (${S.cd})` : '은우 머리 같으면 꾹!','틀리면 탈락! 끝까지 안 누르면 기회가 날아가요');
   }
+  // ===== 예비 퀴즈 (하객): 오전/오후 · 시 · 분 고르고 제출 =====
+  let gsAP = null, gsSent = {round:-1, v:null};
+  for(let h=1; h<=12; h++){ const o = document.createElement('option'); o.value = h; o.textContent = h; $('gsH').append(o); }
+  for(let m=0; m<60; m++){ const o = document.createElement('option'); o.value = m; o.textContent = String(m).padStart(2,'0'); $('gsM').append(o); }
+  $('gsAP').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ gsAP = +b.dataset.ap; $('gsAP').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); }));
+  $('gsForm').addEventListener('submit', e=>{
+    e.preventDefault(); if(!me || !S.spq || S.phase!=='open') return;
+    const h = $('gsH').value, m = $('gsM').value;
+    if(gsAP==null || h==='' || m===''){ $('gsSub').textContent = '오전/오후, 시, 분을 모두 골라 주세요'; return; }
+    const v = (+h % 12) * 60 + (+m) + gsAP * 720; gsSent = {round:S.round, v};
+    sendAns({id:myId, round:S.round, st:v, ...me}); if(navigator.vibrate) navigator.vibrate(60); render(); });
+  function renderSpq(){
+    const on = !!S.spq; $('gSpq').hidden = !on; if(!on) return false;
+    $('stage').hidden = true; $('gAi').hidden = true; $('gQuiz').hidden = true; $('aZoom').hidden = true; $('vBuzz').classList.remove('quizmode'); $('gNum').hidden = true;
+    const st = S.sst||0, open = S.phase==='open' && st===1;
+    const mv = (S.sv||{})[myId], mine = mv ? mv.v : (open && gsSent.round===S.round ? gsSent.v : null);
+    const won = (S.won||[]).includes(myId);
+    $('gsForm').hidden = !open; $('gsGo').textContent = mine!=null ? '고쳐서 다시 내기' : '제출';
+    $('gsAns').hidden = st!==3; if(st===3) $('gsAns').textContent = '정답 ' + tFmt(SPQ.answer);
+    const set = (a, c)=>{ $('gsStatus').textContent = a; $('gsSub').textContent = c||''; };
+    if(!st) return set('곧 마지막 문제가 나와요!', '은우가 태어난 시간을 떠올려 보세요'), true;
+    if(open) return (mine!=null ? set(`${tFmt(mine)} 냈어요!`, '마감 전까지 고칠 수 있어요') : set('오전/오후와 시, 분을 고르고 제출!', won ? '이미 상품권 받으셨어요 · 참여만 해 주세요' : '아직 못 받은 분은 이번에 모두 받아 가요')), true;
+    if(st===2) return set('마감! 곧 정답을 공개해요', mine!=null ? `내 답 ${tFmt(mine)}` : '이번 문제는 못 냈어요'), true;
+    const g = (S.swins||[]).find(o=>o.id===myId), myd = mine!=null ? ` · 내 답 ${tFmt(mine)} (${tDiff(Math.abs(mine-SPQ.answer))})` : '';
+    if(g) return set(`🎁 상품권 ${g.p}만원!`, '사회자에게 손을 들어 주세요' + myd), true;
+    if(won) return set('함께해 주셔서 고마워요 😊', '이미 상품권 받으셨어요' + myd), true;
+    return set('아쉽게 상품권이 모자라요 🙏', '사회자에게 말씀해 주세요' + myd), true;
+  }
   // ===== 숫자 퀴즈 (하객) =====
   let nInR = -1, nSent = {round:-1, v:null};
   const nIn = $('gnIn');
@@ -3277,6 +3397,7 @@ else {
     if(renderTaste()) return;
     if(renderGift()) return;
     if(renderDol()) return;
+    if(renderSpq()) return;
     if(renderNum()) return;
     if(renderAi()) return;
     if((S.pre || S.idle) && !S.quiz){   // 버튼 게임 순서가 아니면 정답 버튼 대신 대기 안내
