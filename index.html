@@ -187,6 +187,14 @@ li span:last-child{color:#8d7d6b;white-space:nowrap}
 .hero p{margin:0;font-size:15px;opacity:.95}
 .joinbox{position:relative;z-index:2;max-width:560px;margin:-40px auto 0;padding:0 16px 32px}
 .joinbox .card{margin-top:0}
+/* 입장 화면: 카드 배경 없이 칸과 버튼만, 사진 아래 흐림 없이, 가운데 정렬 */
+.hero::after{background:linear-gradient(180deg,rgba(30,14,6,.78) 0%,rgba(30,14,6,.35) 26%,rgba(0,0,0,0) 42%)}
+.joinbox{margin-top:0;padding-top:16px;text-align:center}
+.joinbox .card{background:none;border:0;box-shadow:none;padding:0 4px;text-align:center}
+.joinbox .card label{font-weight:700;color:var(--ink);text-align:center;display:block}
+.joinbox .card input{text-align:center}
+.joinbox .chips{justify-content:center}
+.joinbox .hello,.joinbox .err{text-align:center}
 .hello{display:flex;align-items:center;gap:10px;margin-top:14px;padding:14px 16px;border-radius:14px;background:#fff1e9;color:#7a3420;font-size:17px}
 .hello b{font-family:Jua,system-ui,sans-serif;font-weight:400;font-size:20px;color:var(--main2)}
 /* 사진 퀴즈 (사회자 화면) */
