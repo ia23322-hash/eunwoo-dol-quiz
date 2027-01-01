@@ -381,6 +381,22 @@ body.host .sbcl button.g{background:var(--d2);color:var(--dt)}
   body.host .pshead{font:400 22px/1.2 Jua,system-ui,sans-serif;color:#eee;margin:0 0 8px}
   body.host .qov.game .qside{flex:1;min-height:0;margin:0;padding:0;border:0;background:none;overflow:auto}
   body.host .qov.game .qside.cols{grid-template-columns:1fr!important;align-content:start;gap:12px}
+  body.host .sov.wside{display:grid;grid-template-columns:270px minmax(0,1fr);column-gap:22px;align-items:start}
+  body.host .sov.wside>.in{grid-column:2;max-width:980px;width:100%;margin:0}
+  body.host .sov>.pside{grid-column:1;position:sticky;top:0;height:calc(100vh - var(--sb) - 48px);display:flex;flex-direction:column;border-radius:16px;background:var(--d1);border:1px solid var(--dl);padding:12px 12px 10px;overflow:hidden}
+  body.host .sov>.pside[hidden]{display:none}
+  body.host .sov .qside{flex:1;min-height:0;margin:0;padding:0;border:0;background:none;overflow:auto}
+  body.host .sov .qside.cols{grid-template-columns:1fr!important;align-content:start;gap:12px}
+  /* 참가자 목록: 세로 한 줄씩 · 초록 = 접속 중, 빨강 = 안 들어옴/끊김 */
+  body.host .plist .pcs{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px}
+  body.host .plist .pc{display:flex;border-radius:10px;padding:3px 10px;font-size:15px}
+  body.host .plist .pc em{margin-left:auto;font-style:normal;font-size:12px;opacity:.75}
+  body.host .plist .pc::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:#8a7b6b}
+  body.host .plist .pc.on::before{background:#2fd08a;box-shadow:0 0 0 3px rgba(47,208,138,.22)}
+  body.host .plist .pc.off::before{background:#ff4d3d;box-shadow:0 0 0 3px rgba(255,77,61,.25)}
+  body.host .plist .pc.on{border-left:4px solid #2fd08a}
+  body.host .plist .pc.off{border-left:4px solid #ff4d3d;background:rgba(255,77,61,.14);color:#ffb3aa}
+  body.host .plist .qcol.out.miss .pc{opacity:1}
   body.host .qov.game #qPic,body.host .qov.game #aPic,body.host .qov.game #nBoard,body.host .qov.game #ttPic,body.host .qov.game #bzStage{grid-column:2;grid-row:1/8;width:min(calc(100vh - var(--sb) - 44px),calc(100vw - 230px - 270px - 92px - 440px));margin:0;align-self:start}
   body.host .qov.game #ttPic{aspect-ratio:1;max-height:none;min-height:0}
   body.host .qov.game #ttPic img{width:100%;height:100%;max-height:none;object-fit:contain}
@@ -404,6 +420,22 @@ body.host .sbcl button.g{background:var(--d2);color:var(--dt)}
   body.host #bzOv #hOrder li:nth-child(n+6){display:none}
   /* 순서 화면 */
   body.host .sov{padding:24px 28px}
+  /* 순서 화면이 길면 스크롤 · 입장 현황이 있는 화면은 넓게 두 칸 (왼쪽 현황 · 오른쪽 체크) */
+  body.host .sov{overflow:auto}
+  body.host .sov .in:has(#sLink:not([hidden])){max-width:1500px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);column-gap:22px;align-items:start}
+  body.host .sov .in:has(#sLink:not([hidden]))>*{grid-column:1/-1}
+  body.host .sov .in:has(#sLink:not([hidden]))>.num{justify-self:start}
+  body.host .sov .in:has(#sLink:not([hidden])) h2{font-size:clamp(34px,5vh,52px);margin-top:6px}
+  body.host .sov .in:has(#sLink:not([hidden])) #sLink{grid-column:1;margin:0}
+  body.host .sov .in:has(#sLink:not([hidden])) #sTips{grid-column:2;margin:0}
+  body.host .sov .in:has(#sLink:not([hidden])) .nx{grid-column:1/-1}
+  /* 왼쪽 순서 메뉴: 설명은 한 줄로 줄여서 글자가 잘리지 않게 */
+  .prog li button{overflow:hidden}
+  .prog li button>span,.prog li button>span:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:-.3px}
+  .prog li button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prog ol.sub li button{font-size:14px;padding:2px 8px;gap:8px}
+  .prog ol.sub li button i{width:24px;height:24px;font-size:14px;line-height:24px}
+  .prog ol.sub li button small{font-size:11px}
   body.host .sov h2{font-size:clamp(34px,6vh,58px)}
 }
 /* 숫자 퀴즈 */
@@ -581,6 +613,7 @@ body.host .tti.pick{border-color:#f08a24}
 .dvt.won .fc{filter:grayscale(1);opacity:.55}
 .pc.won{filter:grayscale(1);opacity:.55}
 .pside[hidden]{display:none}
+.jkick{display:flex;align-items:center;gap:10px;margin:10px 0 0}
 .bzprize{text-align:left;margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#7a5a00;font-size:15px;line-height:1.5}
 body.host .bzprize{background:#3a3220;color:#f5d27a}
 #hOrder li.won{filter:grayscale(1);opacity:.55}
@@ -858,7 +891,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
 </div>
 
 <!-- 사회자: 순서별 화면 (게임이 아닌 순서) -->
-<div class="sov" id="stepOv" hidden><div class="in">
+<div class="sov" id="stepOv" hidden><aside class="pside" id="sSide" hidden><div class="pshead">참가자</div><div class="qside" id="sSideL"></div></aside><div class="in">
   <span class="num" id="sNum"></span>
   <h2 id="sTitle"></h2>
   <p class="d" id="sDesc"></p>
@@ -870,6 +903,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
     <div class="jgrp"><i>친가</i><div class="jlist" id="jFamA"></div></div>
     <div class="jgrp"><i>외가</i><div class="jlist" id="jFamB"></div></div>
     <div class="jgrp"><i>그 밖에 들어온 분</i><div class="jlist" id="jOther"></div></div>
+    <div class="jkick"><button type="button" class="dexit" id="jKick">입장한 분 모두 내보내기 (테스트 뒤)</button><span class="small" id="jKickMsg"></span></div>
     <details class="jhow"><summary>사회자가 알아 둘 것 (하객이 물어보면)</summary><ul>
       <li><b>이름은 성까지</b> 붙여 써요. 예) 최용도. 띄어 써도 괜찮아요.</li>
       <li>가족 명단에 있는 이름이면 바로 <b>"은우의 할아버지시군요!"</b>처럼 관계가 자동으로 떠요. 위 현황에도 그 자리에 ✓가 켜져요.</li>
@@ -1072,21 +1106,24 @@ const FAMILY = {
 // 은우가 아닌 사진에서 누른 사람은 게임이 끝날 때까지 탈락
 // 퀴즈 · 게임 규칙 안내 (첫 게임 전에 사회자 화면과 하객 폰에 같이 나와요). *강조*
 const GRULES = [
-  '게임은 모두 *5가지*! 휴대폰으로 함께해요',
+  '게임은 모두 *{N}가지*! 휴대폰으로 함께해요',
   '정답을 맞히면 *상품권*을 드려요 (게임마다 받는 인원이 달라요)',
   '상품권은 *한 분당 한 번*! 받은 뒤에도 *모든 게임에 계속 참여*할 수 있어요',
   '이미 받은 분은 얼굴이 *흑백*으로 보이고, 맞히면 *명예 정답*! 상품권은 다음 분께 돌아가요'
 ];
-function fillRules(ol){ ol.textContent = ''; GRULES.forEach((t,i)=>{ const li = document.createElement('li'); const n = document.createElement('i'); n.textContent = i+1; const sp = document.createElement('span');
+function fillRules(ol){ ol.textContent = ''; const N = PROGRAM.filter(p=>p.go && !['dol','gift','rules'].includes(p.go)).length; GRULES.map(t=>t.replace('{N}', N)).forEach((t,i)=>{ const li = document.createElement('li'); const n = document.createElement('i'); n.textContent = i+1; const sp = document.createElement('span');
   t.split('*').forEach((x,k)=>{ if(!x) return; if(k%2){ const b = document.createElement('b'); b.textContent = x; sp.append(b); } else sp.append(x); }); li.append(n, sp); ol.append(li); }); }
 // 사회자 게임 화면 왼쪽 '참가자' 칸 (모든 게임 같은 모양). groups: [{t, note, cls:'alive'|'out', list:[{p, cls, tag, em}]}]
+// 사회자 참가자 목록: 접속 중 = 초록, 안 들어왔거나 끊김 = 빨강 (사회자 화면에서 onlineOf / famMissing 채움)
+let onlineOf = null, famMissing = null;
 function playerSide(el, groups){
-  el.textContent = ''; el.className = 'qside cols';
+  el.textContent = ''; el.className = 'qside cols plist';
+  if(famMissing){ const m = famMissing(); if(m.length) groups = [...groups, {t:`아직 안 들어온 가족 ${m.length}명`, cls:'out miss', list: m.map(x=>({p:x, off:true, em:x.rel}))}]; }
   groups.forEach(g=>{ const c = document.createElement('div'); c.className = 'qcol ' + (g.cls||'alive');
     const h = document.createElement('div'); h.className = 'h'; h.textContent = g.t; if(g.note){ const sm = document.createElement('small'); sm.textContent = g.note; h.append(sm); }
     const w = document.createElement('div'); w.className = 'pcs';
     if(!g.list.length){ const n = document.createElement('span'); n.className = 'none'; n.textContent = '없어요'; w.append(n); }
-    g.list.forEach(x=>{ const d = document.createElement('span'); d.className = 'pc' + (x.cls ? ' '+x.cls : ''); if(x.tag){ const i = document.createElement('i'); i.textContent = x.tag; d.append(i); } d.append(x.p.name); if(x.em){ const e = document.createElement('em'); e.textContent = x.em; d.append(e); } w.append(d); });
+    g.list.forEach(x=>{ const d = document.createElement('span'); d.className = 'pc' + (x.cls ? ' '+x.cls : '') + (onlineOf ? (!x.off && onlineOf(x.p.id) ? ' on' : ' off') : ''); if(x.tag){ const i = document.createElement('i'); i.textContent = x.tag; d.append(i); } d.append(x.p.name); if(x.em){ const e = document.createElement('em'); e.textContent = x.em; d.append(e); } w.append(d); });
     c.append(h, w); el.append(c); });
 }
 const HAIR_N = 3;   // 머리카락 퀴즈 당첨: 은우 사진에서 먼저 누른 순서대로 3명
@@ -1123,7 +1160,7 @@ const AI_N = AI.q.filter(q=>!q.practice).length;
 // 버튼 게임: 사회자 화면에서 칸을 누르면 설명이 펼쳐져요 (진행은 사회자 재량) · hide:true 는 화면에서 숨김
 // ans: 정답. 사이트는 누구나 볼 수 있어서 글자를 살짝 섞어 저장해요 → 사회자 화면에서만 풀어서 보여 줘요. 비어 있으면 ''.
 const BGAMES = [
-  {t:'은우 이름 뜻 맞히기', d:'🎁 5만원 1장 · 보기를 하나씩 듣다가 진짜다 싶으면 꾹!',
+  {t:'은우 이름 뜻 맞히기', d:'🎁 2만원 1장 · 보기를 하나씩 듣다가 진짜다 싶으면 꾹!',
    how:['사회자가 보기를 1번부터 하나씩 말로 읽어요 (한자는 화면에 안 띄워요)','진짜라고 생각하면 바로 「정답!」을 누르고 크게 말하기','틀리면 이 게임이 끝날 때까지 쉬어요 → 「❌ 틀렸어요」를 누르면 나머지 분들로 계속'],
    opts:['1번 · 은혜 은, 집 우 — 하나님의 은혜가 가득한 집 같은 아이','2번 · 은혜 은, 비 우 — 하나님의 은혜를 비처럼 듬뿍 받는 아이','3번 · 은혜 은, 벗 우 — 하나님의 은혜를 나누는 좋은 친구 같은 아이','4번 · 은혜 은, 도울 우 — 하나님의 은혜 안에서 자라며 도우심을 받는 아이','5번 · 은혜 은, 깃 우 — 하나님의 은혜로 날개를 펴고 날아오르는 아이'],
    ans:'==AtdyOhVyOIUq46bC76gQYnsz6isDrmsT4jrDCspuOvduOkeyOIcSI7QeJ7IWJ7gwJmtDYnsDCmdyOmLuOmCuOmV2OIUCo4gkCkleOKwqJ7gQ6isDrmsT4jr/CuayOhPuOIskSqBaOKA2J7gwJmtDYnsDytCDCiyuON'},
@@ -1158,7 +1195,7 @@ const unmix = t => { try{ return decodeURIComponent(escape(atob(String(t).split(
 const NUM = {
   q: [
     {q:'은우가 오늘까지 쓴 기저귀는 모두 몇 장일까요?', short:'몇 장?', unit:'장', answer:3878, prize:[2,2]},
-    {q:'그 기저귀 값은 모두 얼마일까요?', short:'얼마?', unit:'원', answer:1818350, prize:[5,2,2]}
+    {q:'그 기저귀 값은 모두 얼마일까요?', short:'얼마?', unit:'원', answer:1818350, prize:[2,2,2]}
   ]
 };
 const numFmt = (v, u) => Number(v).toLocaleString('ko-KR') + (u||'');
@@ -1347,18 +1384,22 @@ const PROGRAM = [
    tips:['규칙은 사회자 화면과 *하객 휴대폰*에 같이 나와요','리허설을 했다면 상품권 칸 「기록 모두 지우기」를 눌렀는지 확인 (안 그러면 처음부터 흑백인 분이 생겨요)']},
   {k:'hair', min:3, t:'머리카락 퀴즈', d:`은우 머리 찾기 (${QUIZ.order.length}장)`, go:'hair',
    say:['첫 번째 게임, 은우 머리카락 찾기! 사진이 한 장씩 나오는데, 몇 장인지는 비밀입니다.','은우 머리 같으면 5초 안에 \'은우다!\'를 눌러 주세요. 은우가 아닌데 누르면 게임 끝까지 탈락이에요.','은우 머리는 딱 한 장! 끝까지 안 누르면 기회가 날아가요. 가장 먼저 맞힌 세 분께 선물을 드립니다!'],
-   tips:['🎁 은우 사진에서 *가장 먼저 누른 3명* · 2만원씩 (3명보다 적으면 맞힌 분만)']},
-  {k:'taste', min:4, t:'은우와 텔레파시', d:'엄마 vs 아빠 → 장난감 · 둘 다 맞히면 상품권', go:'taste',
+   tips:['🎁 은우 사진에서 *가장 먼저 누른 3명* · *3만원*씩 (3명보다 적으면 맞힌 분만)']},
+  {k:'taste', hide:true, min:4, t:'은우와 텔레파시', d:'엄마 vs 아빠 → 장난감 · 둘 다 맞히면 상품권', go:'taste',
    say:['다음은 은우와 텔레파시! 은우가 무엇을 골랐을지 맞혀 보세요. 문제는 두 개예요. 앞 게임에서 상품권 받으신 분도 같이 참여해 주세요!','첫 번째, 은우는 엄마와 아빠 중 누구에게 갔을까요? 휴대폰에서 번호를 눌러 주세요. 마감 전까지는 바꿀 수 있어요.','두 번째, 은우는 어떤 장난감을 골랐을까요? 두 문제 다 맞히신 분께 상품권을 드려요!'],
    tips:['이미 상품권 받은 분은 얼굴이 *흑백* · 참여는 똑같이 하고 {o:상품권은 안 받아요}','둘 다 맞힌 분이 없으면 상품 없이 다음 게임으로']},
-  {k:'buzz', min:3, t:'은우 이름 뜻', d:'버튼 게임 · 🎁 5만원 1장', go:'buzz',
-   say:['이번엔 은우 이름 뜻 맞히기! 상품은 무려 5만원 상품권입니다!','제가 보기를 1번부터 하나씩 읽어 드릴게요. 진짜 뜻이다 싶으면 휴대폰의 \'정답!\' 버튼을 가장 먼저 누르고 크게 말해 주세요.','단, 틀리면 이 게임이 끝날 때까지 쉬어야 해요!'],
-   tips:['🎁 상품: *5만원 상품권 1장*','보기와 정답은 오른쪽 「은우 이름 뜻」 칸을 눌러서 보기']},
+  {k:'buzz', min:3, t:'은우 이름 뜻', d:'버튼 게임 · 🎁 2만원 1장', go:'buzz',
+   say:['이번엔 은우 이름 뜻 맞히기! 상품은 2만원 상품권입니다!','제가 보기를 1번부터 하나씩 읽어 드릴게요. 진짜 뜻이다 싶으면 휴대폰의 \'정답!\' 버튼을 가장 먼저 누르고 크게 말해 주세요.','단, 틀리면 이 게임이 끝날 때까지 쉬어야 해요!'],
+   tips:['🎁 상품: *2만원 상품권 1장*','보기와 정답은 오른쪽 「은우 이름 뜻」 칸을 눌러서 보기']},
   {k:'ai', min:2, t:'AI 진짜 은우 찾기', d:`${AI_N}문제 · 끝까지 살아남기`, go:'ai',
-   say:['다음은 \'AI 시대, 진짜 은우를 찾아라!\' 사진 속 여러 은우 중 진짜 은우는 딱 한 명! 나머지는 AI가 만든 가짜예요.','10초 안에 휴대폰에서 진짜 은우 번호를 골라 주세요. 틀리거나 안 고르면 탈락입니다.',`${AI_N}문제 끝까지 살아남은 분들께 선물을 드립니다! 먼저 연습문제 하나 해 볼게요.`]},
+   say:['다음은 \'AI 시대, 진짜 은우를 찾아라!\' 사진 속 여러 은우 중 진짜 은우는 딱 한 명! 나머지는 AI가 만든 가짜예요.','10초 안에 휴대폰에서 진짜 은우 번호를 골라 주세요. 틀리거나 안 고르면 탈락입니다.',`${AI_N}문제 끝까지 살아남은 분들께 선물을 드립니다! 먼저 연습문제 하나 해 볼게요.`],
+   tips:['🎁 끝까지 살아남은 분 *2만원*씩 (이미 받은 분은 흑백 · 제외)','2만원 12장 = 이름 뜻 1 + AI 6 + 숫자 5 → AI는 *6명*까지 (넘으면 숫자 퀴즈 몫이 모자라요)']},
   {k:'num', min:3, t:'숫자 퀴즈', d:'은우 기저귀 몇 장? 얼마?', go:'num',
    say:['이번엔 숫자 퀴즈입니다! 은우가 태어나서 오늘까지 쓴 기저귀, 과연 몇 장일까요?','휴대폰에 숫자를 적어서 제출해 주세요. 마감 전까지는 고칠 수 있어요.','정답에 가장 가까운 분이 1등! 두 번째 문제는 그 기저귀 값입니다.'],
-   tips:['🎁 1등 상품: *5만원 상품권 1장*']},
+   tips:['🎁 1번 문제: 가까운 2명 *2만원*씩','🎁 2번 문제: 가까운 3명 *2만원*씩']},
+  {k:'luckydraw', min:2, t:'행운권 추첨', d:'🎁 5만원 상품권 2장 · 2명',
+   say:['마지막으로 행운권 추첨 시간입니다! 상품은 5만원 상품권 두 장!','입구에서 받으신 행운권 번호를 확인해 주세요. 지금부터 두 분을 뽑겠습니다. 두구두구두구!'],
+   tips:['🎁 *5만원 상품권 2장* · 현장에서 행운권으로 *2명* 추첨','게임에서 상품권 받은 분도 추첨 대상 (원하면 현장에서 정하기)']},
   {k:'end', min:3, old:['폐식 · 가족사진'], t:'감사 인사 · 단체 사진', d:'마무리 → 식사 안내',
    say:['오늘 은우의 첫 돌잔치에 함께해 주셔서 진심으로 감사합니다.','마지막으로 다 함께 단체 사진을 찍겠습니다. 앞으로 모여 주세요!','사진 찍고 나서는 준비된 식사 맛있게 드시고, 편하게 즐기다 가세요. 오늘 정말 감사합니다!'],
    tips:['사진 찍기 전 모두 앞으로 모이도록 안내','식사 장소와 시작 안내']}
@@ -1657,10 +1698,16 @@ if(isHost){
     row('행사', `~ 약 ${clock(done)} (약 ${tot}분)`, `${clock(st)} 시작`);
     row('식사', done < en ? `약 ${clock(done)} ~ ${clock(en)} (약 ${en-done}분)` : '예상 시간이 예약 시간을 넘어요');
   }
+  function renderStepSide(){
+    if($('sSide').hidden) return;
+    const all = [...people.values()].filter(x=>!isTester(x.name)), on = all.filter(x=>onlineOf(x.id)).length;
+    playerSide($('sSideL'), [{t:`들어온 분 ${all.length}명`, note:`접속 ${on} · 끊김 ${all.length-on}`, list: all.map(x=>({p:x, em:x.rel}))}]);
+  }
   function showStepPage(p, i){
     $('sNum').textContent = p.wait ? '시작 전 대기' : topNo(i) + ' / ' + topTotal();
     showQrN(); showSched(p);
     $('sTitle').textContent = p.t; $('sDesc').textContent = [p.d, p.min ? `예상 약 ${p.min}분` : ''].filter(Boolean).join(' · '); $('sQr').hidden = !p.qr; $('sLink').hidden = !p.link; renderJoin();
+    $('sSide').hidden = p.go!=='rules'; $('stepOv').classList.toggle('wside', p.go==='rules'); renderStepSide();
     const tp = $('sTips'); tp.textContent = ''; tp.hidden = !(p.tips||[]).length;
     if(p.tips && p.tips.length){ const tb=document.createElement('b'); tb.textContent='준비 · 체크'; const ul=document.createElement('ul'); p.tips.forEach(t=>{ const li=document.createElement('li'); markTip(li, t); ul.append(li); }); tp.append(tb, ul); }
     const nx = PROGRAM[i+1]; $('sNext').hidden = !nx; if(nx) $('sNext').textContent = '다음: ' + nx.t + ' ▶';
@@ -1780,6 +1827,17 @@ if(isHost){
 
   let S = store.get('dq_host') || {phase:'idle', round:1, order:[]};
   const people = new Map();           // id -> {name, rel, seen}
+  // 하객 폰은 20초마다 '여기 있어요' 신호 → 50초 넘게 소식 없으면 끊김(빨강)
+  onlineOf = id => { const p = people.get(id); return !!p && Date.now() - p.seen < 50000; };
+  famMissing = () => { const inn = new Set([...people.values()].map(x=>String(x.name).replace(/\s+/g,''))); return Object.keys(FAMILY).filter(k=>!FAMILY[k].includes('사촌') && !inn.has(k)).map(k=>({id:'', name:k, rel:FAMILY[k]})); };
+  // 머리카락·AI·숫자 목록은 따로 그려져서, 그려진 뒤에 이름으로 접속 색 + 안 들어온 가족을 붙임
+  { const byName = n => [...people.values()].find(x=>String(x.name).replace(/\s+/g,'')===n);
+    const deco = el => { el.classList.add('plist');
+      el.querySelectorAll('.pc:not(.on):not(.off)').forEach(d=>{ const n = [...d.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').replace(/\s+/g,''); const q = byName(n); d.classList.add(q && onlineOf(q.id) ? 'on' : 'off'); });
+      if(!el.querySelector('.miss')){ const m = famMissing(); if(m.length){ const c = document.createElement('div'); c.className = 'qcol out miss'; const h = document.createElement('div'); h.className = 'h'; h.textContent = `아직 안 들어온 가족 ${m.length}명`; const w = document.createElement('div'); w.className = 'pcs';
+        m.forEach(x=>{ const d = document.createElement('span'); d.className = 'pc off'; d.append(x.name); const e = document.createElement('em'); e.textContent = x.rel; d.append(e); w.append(d); }); c.append(h, w); el.append(c); } } };
+    ['qSide','aSide','nSide'].forEach(id=>{ const el = $(id); if(el) new MutationObserver(()=>deco(el)).observe(el, {childList:true}); }); }
+  { let sig = ''; setInterval(()=>{ const n = [...people.values()].map(x=>x.id + (onlineOf(x.id) ? 1 : 0)).join(); if(n===sig) return; sig = n; if(typeof render==='function') render(); if(typeof renderStepSide==='function') renderStepSide(); }, 5000); }
   const saved = store.get('dq_people') || [];
   saved.forEach(p=>people.set(p.id,p));
 
@@ -1798,8 +1856,17 @@ if(isHost){
   }
   // 돌잡이 순서 전이면 pre:true → 하객 폰은 환영 + QR 안내만
   // 돌잡이 투표 중에 다른 순서로 넘어가면 하객 폰은 대기 화면으로 (투표 기록은 사회자 컴퓨터에 남아 돌아오면 이어짐)
+  // 테스트 뒤: 입장한 분을 모두 내보내기 → 입장 현황 0명, 하객 폰은 이름 쓰는 화면으로 (두 번 눌러야 함)
+  let kickAt = store.get('dq_kickAt') || 0, kickAsk = 0;
+  $('jKick').onclick = ()=>{
+    if(Date.now()-kickAsk > 3000){ kickAsk = Date.now(); $('jKick').textContent = '한 번 더 누르면 모두 내보내요'; setTimeout(()=>{ $('jKick').textContent = '입장한 분 모두 내보내기 (테스트 뒤)'; }, 3000); return; }
+    kickAsk = 0; $('jKick').textContent = '입장한 분 모두 내보내기 (테스트 뒤)';
+    kickAt = Date.now(); store.set('dq_kickAt', kickAt); people.clear(); store.set('dq_people', []);
+    $('jKickMsg').textContent = ' 모두 내보냈어요. 하객 폰은 이름 쓰는 화면으로 돌아가요.'; setTimeout(()=>{ $('jKickMsg').textContent = ''; }, 6000);
+    pubState(); renderPeople(); renderJoin();
+  };
   function stateMsg(){ const di = PROGRAM.findIndex(p=>p.k==='dol'); const away = S.dol && di>=0 && step!==di, ttAway = S.tt && PROGRAM[step]?.go!=='taste';
-    return {...S, rules: PROGRAM[step]?.go==='rules', pre: di>=0 && step<di, idle: PROGRAM[step]?.go!=='buzz', ...(away ? {dol:0, phase:'idle'} : {}), ...(ttAway ? {tt:0, phase:'idle'} : {})}; }
+    return {...S, kick: kickAt || undefined, rules: PROGRAM[step]?.go==='rules', pre: di>=0 && step<di, idle: PROGRAM[step]?.go!=='buzz', ...(away ? {dol:0, phase:'idle'} : {}), ...(ttAway ? {tt:0, phase:'idle'} : {})}; }
   function pubState(){ pub(T.state, stateMsg(), true); }
   const wonIds = skip => { const ids = new Set();
     Object.keys(WINS).forEach(k=>{ if(k===skip || k==='dol' || k==='lucky') return; (WINS[k]||[]).forEach(o=>ids.add(o.id)); });
@@ -1810,8 +1877,10 @@ if(isHost){
 
   // ----- 상품권 나눠 주기: 누구에게 무엇을 줬는지 이 컴퓨터에 기록, 남은 장수·금액 계산 -----
   const VCH = store.get('dq_vch') || {};
-  VCH.stock = VCH.stock || {2:14, 5:2};   // 만원 단위: 게임 상품 장수 (만원권 33장 → 2장씩 2만원 14개 + 아기 선물 만원 4장 + 예비 1장, 5만원 2장)
-  if(VCH.stock[2]===22 && VCH.stock[5]===2 && Object.keys(VCH.stock).length===2){ VCH.stock[2] = 14; store.set('dq_vch', VCH); }   // 예전 기본값(2만원 22장)이 그대로면 새 기본값으로
+  // 만원 단위: 준비한 상품권 (최종) 2만원 12장 · 3만원 3장 · 5만원 2장 = 17장 43만원
+  //  쓰는 곳: 머리카락 3명 3만원 · 이름 뜻 2만원 · AI 생존 2만원(6명까지) · 숫자 1번 2만원×2 · 숫자 2번 2만원×3 · 5만원 2장은 행운권
+  VCH.stock = VCH.stock || {2:12, 3:3, 5:2};
+  { const k = JSON.stringify(VCH.stock); if(k==='{"2":14,"5":2}' || k==='{"2":22,"5":2}'){ VCH.stock = {2:12, 3:3, 5:2}; store.set('dq_vch', VCH); } }   // 예전 기본값 그대로면 최종 장수로   // 예전 기본값(2만원 22장)이 그대로면 새 기본값으로
   VCH.baby = VCH.baby || {};   // 아기(사촌) 선물 만원: 이름 → 준 시각. 게임 상품 장수와 따로 셈
   VCH.log = VCH.log || [];
   const vSave = () => store.set('dq_vch', VCH);
@@ -1974,7 +2043,7 @@ if(isHost){
     { const nk = String(d.name||'').replace(/\s+/g,''); if(nk) [...people.values()].forEach(p=>{ if(p.id!==String(d.id) && String(p.name).replace(/\s+/g,'')===nk) people.delete(p.id); }); }
     people.set(d.id,{id:String(d.id).slice(0,20),name:String(d.name||'').slice(0,12),rel:String(d.rel||'').slice(0,12),seen:Date.now()});
     store.set('dq_people',[...people.values()]);
-    renderPeople();
+    renderPeople(); if(typeof renderStepSide==='function') renderStepSide();
     // 새로 들어왔거나 다시 연결한 하객에게 지금 화면을 바로 보내 줌
     // (무료 공개 서버는 마지막 상태를 보관해 주지 않을 때가 있어서 retain만 믿지 않음)
     clearTimeout(stateQ); stateQ = setTimeout(pubState, 250);
@@ -2615,10 +2684,11 @@ else {
   setInterval(()=>resendAns(false), 3000);
   function enter(){ show('buzz'); $('meName').textContent=me.name; $('meRel').textContent='은우의 '+me.rel; hello(); render(); }
 
-  handlers[T.state] = d=>{ if(typeof d.round!=='number') return; const changed = d.round!==S.round; const hadFirst = !!S.order?.length && !changed; if(d.qrev && !(S.qrev && S.qi===d.qi)) revAt = Date.now(); S=d; gotState=true; winnerSeenAt = S.order?.length ? (hadFirst ? winnerSeenAt : Date.now()) : 0; if(changed && navigator.vibrate && d.phase==='open') navigator.vibrate(80); render(); };
+  handlers[T.state] = d=>{ if(typeof d.round!=='number') return;
+    if(d.kick && d.kick!==store.get('dq_kick')){ store.set('dq_kick', d.kick); if(me){ me = null; store.set('dq_me', null); $('name').value = ''; S = d; gotState = true; show('join'); return; } } const changed = d.round!==S.round; const hadFirst = !!S.order?.length && !changed; if(d.qrev && !(S.qrev && S.qi===d.qi)) revAt = Date.now(); S=d; gotState=true; winnerSeenAt = S.order?.length ? (hadFirst ? winnerSeenAt : Date.now()) : 0; if(changed && navigator.vibrate && d.phase==='open') navigator.vibrate(80); render(); };
   handlers[T.ask] = ()=>hello();
   onConnect = ()=>{ client.subscribe([T.state,T.ask]); hello(); setTimeout(()=>resendAns(true), 1200); };
-  setInterval(hello, 45000);
+  setInterval(hello, 20000);
 
   $('buzz').onclick = ()=>{
     if(!gotState || !me) return;
