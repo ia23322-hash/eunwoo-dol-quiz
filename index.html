@@ -994,7 +994,7 @@ body.host .prog ol.sub{border-left-color:var(--dl)}
       <div class="row2 hjudge" id="hJudge" hidden><button class="btn green" id="hRight">⭕ 정답!</button><button class="btn" id="hWrong">❌ 오답 · 이 문제만 쉬기</button></div>
       <div class="bzok" id="hOk" hidden></div>
       <div class="small" id="hOut" style="text-align:left;margin:-4px 0 12px" hidden></div>
-      <button class="dexit" id="hReset" hidden>처음부터 다시 (누른 기록 지우기)</button>
+      <button class="dexit" id="hReset" hidden>이 문제 처음부터 다시 (쉬는 분도 다시 참여)</button>
   <div class="small bzprize" id="bzPrize" hidden></div>
       <div class="card bzorder" hidden>
         <div class="jua" style="font-size:20px">누른 순서 <span class="small" id="hRound"></span></div>
@@ -2105,7 +2105,8 @@ if(isHost){
   const qkeep = ()=>({quiz:S.quiz||0, qi:S.qi||0, qrev:!!S.qrev, qfull:!!S.qfull, qout:S.qout||[], qwin:S.qwin||null, qwins:S.qwins||[], qlog:S.qlog||[]});
   const bkeep = ()=>({bg:S.bg??-1, bout:S.bout||[]});   // 버튼 게임: 지금 게임 번호, 이 게임에서 틀려서 쉬는 사람
   $('hStart').onclick = ()=>{ S = {phase:'open', round:S.round+(S.phase==='idle'?0:1), order:[], ...qkeep(), ...bkeep()}; broadcast(); };
-  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), ...bkeep()}; broadcast(); };
+  // 이 문제 처음부터 다시: 누른 기록 + 틀려서 쉬는 분 + 명예 정답 재선착순까지 모두 풀고 대기 상태로
+  $('hReset').onclick = ()=>{ S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:S.bg??-1, bout:[]}; broadcast(); };
   // 틀렸어요: 가장 먼저 누른 분은 이 문제(BGAMES 한 칸) 끝까지 쉬고, 나머지 분들로 바로 다시 (버튼이 다시 켜져요)
   // 정답: 가장 먼저 누른 분이 맞힘 → 상품권은 그분(이미 받은 분이면 명예 정답, 상품권은 누른 순서대로 다음 분)
   //  명예 정답(이미 받은 분이 맞힘) → 아직 못 받은 분들끼리 선착순 한 번 더, 그 1등에게 ⭕ 정답을 누르면 상품권
@@ -2144,7 +2145,7 @@ if(isHost){
         const a = document.createElement('div'); a.className = 'ans'; const ab = document.createElement('b'); ab.textContent = '정답 · 사회자만'; a.append(ab, g.ans ? unmix(g.ans) : '비어 있어요'); Q.append(a); }
       const first = S.order?.[0], nx = vis.find(([x,i])=>i>S.bg);
       $('hStart').hidden = !!first || !!S.bzok || S.phase==='open';
-      $('hReset').hidden = !(S.phase==='open' || first) || !!S.bzok;
+      $('hReset').hidden = !(S.phase==='open' || first || (S.bout||[]).length) || !!S.bzok;
       $('hNextQ').hidden = !S.bzok; $('hNextQ').textContent = nx ? `다음 문제 ▶ ${vis.indexOf(nx)+1}번 ${nx[0].t.replace(/\s*\(.*\)$/,'')}` : '끝! 왼쪽 메뉴에서 다음 순서로'; $('hNextQ').disabled = !nx;
       $('hNextQ').onclick = ()=>{ if(!nx) return; const i = nx[1]; bgOpen = i; store.set('dq_bgopen', i); S = {phase:'idle', round:S.round+1, order:[], ...qkeep(), bg:i, bout:[]}; broadcast(); }; }
     $('bgNow').textContent = S.bg>=0 && BGAMES[S.bg] ? `· 지금: ${S.bg+1}. ${BGAMES[S.bg].t}` : '';
@@ -2411,7 +2412,7 @@ if(isHost){
     if(B.dataset.key !== key){
       B.dataset.key = key; B.textContent = ''; cancelAnimationFrame(numAnim);
       const tag = document.createElement('b'); tag.textContent = r ? `${r}번 문제` : '숫자 퀴즈';
-      const qq = document.createElement('p'); qq.className = 'nq'; qq.textContent = r ? q.q : '기저귀 장수와 태어날 때 몸무게, 숫자로 맞혀 보세요!';
+      const qq = document.createElement('p'); qq.className = 'nq'; qq.textContent = r ? q.q : '숫자를 통해 은우를 알아봐요!';
       const big = document.createElement('div'); big.className = 'nbig';
       const win = document.createElement('div'); win.className = 'nwin'; win.hidden = true;
       B.append(tag, qq, big, win);
